@@ -227,7 +227,7 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   ok(true, 'config de transporte guardada');
   await page.goto(URL + '#t-nuevo');
   await page.waitForSelector('text=Datos del viaje');
-  await page.getByLabel('Origen').selectOption('Mendoza');
+  ok((await page.getByLabel('Origen').inputValue()) === 'Mendoza', 'el origen viene con Mendoza elegido');
   await page.getByLabel('Destino').selectOption('Santa Fe');
   ok((await page.getByLabel('Origen').inputValue()) === 'Mendoza' && (await page.getByLabel('Destino').inputValue()) === 'Santa Fe', 'origen y destino se eligen de la lista de provincias');
   await page.getByLabel('Flete de ida').fill('800.000');

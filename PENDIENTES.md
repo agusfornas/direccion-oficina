@@ -54,6 +54,7 @@ Lista viva. Se tacha cuando está hecho y probado.
 ## Transporte
 - [x] Origen y destino del viaje: lista de provincias en vez de escribir a mano. Se guarda el nombre como
   texto (igual que antes); los viajes viejos con otro lugar escrito lo conservan al editar (04/12/2026).
+- [x] Origen viene con Mendoza elegido; se cambia si hace falta (04/12/2026).
 
 ## Para decidir (no se tocó para no cambiar resultados)
 - [x] Precio pedido opcional: vacío o 0 se puede guardar ("A negociar", sin recomendado) (26/11/2026).
