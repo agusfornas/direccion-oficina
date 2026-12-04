@@ -51,6 +51,10 @@ Lista viva. Se tacha cuando está hecho y probado.
 - [x] Sin precio pedido no hay Precio Recomendado (antes: límite × rendimiento). El descuento por
   rendimiento es solo cuando el productor pide un precio. Fórmulas v11 (26/11/2026).
 
+## Transporte
+- [x] Origen y destino del viaje: lista de provincias en vez de escribir a mano. Se guarda el nombre como
+  texto (igual que antes); los viajes viejos con otro lugar escrito lo conservan al editar (04/12/2026).
+
 ## Para decidir (no se tocó para no cambiar resultados)
 - [x] Precio pedido opcional: vacío o 0 se puede guardar ("A negociar", sin recomendado) (26/11/2026).
 - [ ] **Precio pagado.** Se guarda vacío siempre (el formulario no lo pide), así que las estadísticas de
