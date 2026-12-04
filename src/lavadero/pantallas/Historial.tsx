@@ -1,4 +1,5 @@
 // Pantalla "Historial": lista de partidas con filtros y exportación a Excel.
+import { CampoFecha } from "../../comun/CampoFecha";
 import { useEffect, useState } from "react";
 import { descargar } from "../../comun/servidor";
 import { fechaCorta, MESES } from "../../comun/fechas";
@@ -50,8 +51,8 @@ export function Historial() {
           <Campo label="Productor">
             {(id) => <input id={id} type="search" value={filtros.productor ?? ""} onChange={(e) => poner("productor", e.target.value)} placeholder="Buscar productor…" />}
           </Campo>
-          <Campo label="Desde">{(id) => <input id={id} type="date" value={filtros.desde ?? ""} onChange={(e) => poner("desde", e.target.value)} />}</Campo>
-          <Campo label="Hasta">{(id) => <input id={id} type="date" value={filtros.hasta ?? ""} onChange={(e) => poner("hasta", e.target.value)} />}</Campo>
+          <Campo label="Desde">{(id) => <CampoFecha id={id} value={filtros.desde ?? ""} onChange={(v) => poner("desde", v)} vacio="Cualquiera" />}</Campo>
+          <Campo label="Hasta">{(id) => <CampoFecha id={id} value={filtros.hasta ?? ""} onChange={(v) => poner("hasta", v)} vacio="Cualquiera" />}</Campo>
           <Campo label="Mes">
             {(id) => (
               <select id={id} value={filtros.mes ?? ""} onChange={(e) => poner("mes", e.target.value)}>

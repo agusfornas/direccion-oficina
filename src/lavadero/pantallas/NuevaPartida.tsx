@@ -1,6 +1,7 @@
 // Pantalla "Nueva partida" (y "Corregir partida" cuando viene editarId).
 // El resultado se calcula en vivo mientras se carga. El borrador se guarda en este
 // navegador, así no se pierde si se cierra la pestaña.
+import { CampoFecha } from "../../comun/CampoFecha";
 import { useEffect, useMemo, useState } from "react";
 import { ErrorApp } from "../../comun/servidor";
 import { hoy } from "../../comun/fechas";
@@ -198,7 +199,7 @@ export function NuevaPartida({ editarId }: { editarId?: number }) {
                 )}
               </Campo>
               <Campo label="Fecha" error={marcados.fecha}>
-                {(id) => <input id={id} type="date" value={form.fecha} onChange={(e) => poner("fecha", e.target.value)} />}
+                {(id) => <CampoFecha id={id} value={form.fecha} onChange={(v) => poner("fecha", v)} />}
               </Campo>
             </div>
             <div className="grid g2 mt">

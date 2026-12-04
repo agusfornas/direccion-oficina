@@ -27,6 +27,7 @@ export function DetalleViaje({ id }: { id: number }) {
     );
   const e = v.input;
   const ruta = [e.origen, e.destino].filter(Boolean).join(" → ");
+  const rutaVuelta = [e.origenVuelta, e.destinoVuelta].filter(Boolean).join(" → ");
   return (
     <>
       <div className="page-head">
@@ -36,7 +37,10 @@ export function DetalleViaje({ id }: { id: number }) {
           </a>
           <h1>{ruta || e.destino}</h1>
           <p>
-            {fechaCorta(e.fecha)} · {numero(v.resultado.km, 0)} km{e.chofer ? ` · ${e.chofer}` : ""}
+            {e.fechaVuelta || rutaVuelta ? "Ida " : ""}
+            {fechaCorta(e.fecha)}
+            {e.fechaVuelta || rutaVuelta ? ` · Vuelta ${e.fechaVuelta ? fechaCorta(e.fechaVuelta) : ""}${rutaVuelta ? ` (${rutaVuelta})` : ""}` : ""} ·{" "}
+            {numero(v.resultado.km, 0)} km{e.chofer ? ` · ${e.chofer}` : ""}
             {e.camion ? ` · Unidad ${e.camion}` : ""}
           </p>
         </div>

@@ -1,4 +1,5 @@
 // Pantalla "Estadísticas" de Transporte: totales del día, mes o año y evolución mensual.
+import { CampoFecha } from "../../comun/CampoFecha";
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { descargar } from "../../comun/servidor";
@@ -73,7 +74,7 @@ export function EstadisticasTransporte() {
           <Opciones etiqueta="Período" value={periodo} onChange={setPeriodo} options={[["DIA", "Día"], ["MES", "Mes"], ["ANIO", "Año"]]} />
         </div>
         <div className="grid g3 mt">
-          {periodo === "DIA" && <Campo label="Día">{(id) => <input id={id} type="date" value={dia} onChange={(e) => setDia(e.target.value)} />}</Campo>}
+          {periodo === "DIA" && <Campo label="Día">{(id) => <CampoFecha id={id} value={dia} onChange={setDia} />}</Campo>}
           {periodo === "MES" && (
             <Campo label="Mes">
               {(id) => (

@@ -55,6 +55,9 @@ Lista viva. Se tacha cuando está hecho y probado.
 - [x] Origen y destino del viaje: lista de provincias en vez de escribir a mano. Se guarda el nombre como
   texto (igual que antes); los viajes viejos con otro lugar escrito lo conservan al editar (04/12/2026).
 - [x] Origen viene con Mendoza elegido; se cambia si hace falta (04/12/2026).
+- [x] Vuelta del viaje: fecha, origen y destino (campos opcionales nuevos fechaVuelta, origenVuelta,
+  destinoVuelta). Se completa sola al revés de la ida. Se ve en el detalle y en el Excel (04/12/2026).
+- [x] Fechas siempre como 04/12/2026 (antes el iPhone mostraba "dic 4, 2026"), en todas las pantallas (04/12/2026).
 
 ## Aspecto
 - [x] Estilo liviano como GoBoard: letra del sistema, pesos 400/500/600, grises neutros (#171717, #666, #999,
