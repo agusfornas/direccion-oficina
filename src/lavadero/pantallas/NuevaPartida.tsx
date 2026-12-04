@@ -211,7 +211,7 @@ export function NuevaPartida({ editarId }: { editarId?: number }) {
                 )}
               </Campo>
             </div>
-            <div className="soft mt-s row" style={{ fontWeight: 700, fontSize: 14 }}>
+            <div className="soft mt-s row" style={{ fontWeight: 600, fontSize: 14 }}>
               <span>Total: {numero(resultado.tacos)} tacos</span>
               <span className="muted">·</span>
               <span>{numero(resultado.kgBruto)} kg brutos</span>

@@ -146,7 +146,7 @@ export function EstadisticasTransporte() {
                       contentStyle={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 10, color: "var(--ink)" }}
                       cursor={{ fill: "var(--blue-soft)", fillOpacity: 0.6 }}
                     />
-                    <Legend wrapperStyle={{ fontSize: 12, fontWeight: 700 }} />
+                    <Legend wrapperStyle={{ fontSize: 12, fontWeight: 500 }} />
                     <Bar dataKey="Facturación" fill={COLOR.navy} radius={[4, 4, 0, 0]} isAnimationActive={false} />
                     <Bar dataKey="Gastos" fill="var(--ink-3)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
                     <Bar dataKey="Ganancia" fill={COLOR.azul} radius={[4, 4, 0, 0]} isAnimationActive={false} />

@@ -179,7 +179,7 @@ export function Estadisticas() {
                 </div>
               </div>
             ))}
-            <div className="soft mt row" style={{ fontWeight: 700, fontSize: 14 }}>
+            <div className="soft mt row" style={{ fontWeight: 600, fontSize: 14 }}>
               <span>Total: {numero(total.bolsas.reduce((s, b) => s + Number(b.bolsas), 0).toString())} bolsas</span>
               <span className="muted">·</span>
               <span>{numero(total.kgTerminados, 0)} kg terminados</span>
@@ -284,7 +284,7 @@ export function Estadisticas() {
                     <RTooltip cursor={CURSOR_BARRA} content={<Tooltip fmt={(v) => porcentaje(String(v))} />} />
                     <Bar dataKey="elegida" name="Elegida" stackId="a" fill={COLOR.azul} stroke={COLOR.fondo} strokeWidth={2} maxBarSize={36} isAnimationActive={false}>
                       {grafico.length <= 8 && (
-                        <LabelList dataKey="elegida" position="center" fill="#fff" fontSize={11} fontWeight={800} formatter={(v: number) => `${Math.round(Number(v))}%`} />
+                        <LabelList dataKey="elegida" position="center" fill="#fff" fontSize={11} fontWeight={600} formatter={(v: number) => `${Math.round(Number(v))}%`} />
                       )}
                     </Bar>
                     <Bar dataKey="comun" name="Común" stackId="a" fill={COLOR.navy} stroke={COLOR.fondo} strokeWidth={2} radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive={false} />

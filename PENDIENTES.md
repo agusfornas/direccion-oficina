@@ -56,6 +56,11 @@ Lista viva. Se tacha cuando está hecho y probado.
   texto (igual que antes); los viajes viejos con otro lugar escrito lo conservan al editar (04/12/2026).
 - [x] Origen viene con Mendoza elegido; se cambia si hace falta (04/12/2026).
 
+## Aspecto
+- [x] Estilo liviano como GoBoard: letra del sistema, pesos 400/500/600, grises neutros (#171717, #666, #999,
+  #E8E8E8), tarjetas y campos con borde fino sin sombra, rótulos sin mayúsculas, menú tipo pestañas, botón
+  principal azul #2858E8, fecha alineada en el iPhone. Solo estilos (04/12/2026).
+
 ## Para decidir (no se tocó para no cambiar resultados)
 - [x] Precio pedido opcional: vacío o 0 se puede guardar ("A negociar", sin recomendado) (26/11/2026).
 - [ ] **Precio pagado.** Se guarda vacío siempre (el formulario no lo pide), así que las estadísticas de
