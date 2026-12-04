@@ -1,4 +1,5 @@
 // Pantalla "Nuevo viaje" (y "Corregir viaje" cuando viene editarId).
+import { SelectProvincia } from "../../comun/provincias";
 import { useEffect, useMemo, useState } from "react";
 import { ErrorApp } from "../../comun/servidor";
 import { hoy } from "../../comun/fechas";
@@ -109,18 +110,11 @@ export function NuevoViaje({ editarId }: { editarId?: number }) {
                 {(id) => <input id={id} type="text" value={form.camion} onChange={(e) => poner("camion", e.target.value)} placeholder="Patente o nombre" />}
               </Campo>
               <Campo label="Origen">
-                {(id) => <input id={id} type="text" value={form.origen} onChange={(e) => poner("origen", e.target.value)} placeholder="Desde" />}
+                {(id) => <SelectProvincia id={id} value={form.origen} onChange={(v) => poner("origen", v)} vacio="Elegí la provincia" />}
               </Campo>
               <Campo label="Destino" error={errores.destino}>
                 {(id) => (
-                  <input
-                    id={id}
-                    type="text"
-                    value={form.destino}
-                    onChange={(e) => poner("destino", e.target.value)}
-                    className={errores.destino ? "invalido" : ""}
-                    placeholder="Hasta"
-                  />
+                  <SelectProvincia id={id} value={form.destino} onChange={(v) => poner("destino", v)} invalido={!!errores.destino} vacio="Elegí la provincia" />
                 )}
               </Campo>
             </div>

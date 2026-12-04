@@ -17,7 +17,7 @@ export const viajeVacio = (): EntradaViaje => ({
   fecha: hoy(),
   chofer: "",
   camion: "",
-  origen: "",
+  origen: "Mendoza", // predeterminado (04/12/2026): casi todos los viajes salen de Mendoza
   destino: "",
   fleteIda: "",
   fleteVuelta: "",
