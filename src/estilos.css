@@ -4,16 +4,16 @@
    bloques oscuros de abajo (si no, en modo oscuro queda texto ilegible). */
 :root {
   --bg: #fff;
-  --bg-soft: #f5f7fb;
+  --bg-soft: #f5f5f5;
   --surface: #fff;
   --topbar-bg: #ffffffeb;
-  --ink: #0a0a0a;
-  --ink-2: #4a5263;
-  --ink-3: #737b8c;
-  --line: #e4e8f0;
-  --blue: #1f4bff;
-  --blue-hover: #1238d6;
-  --blue-soft: #eaf0ff;
+  --ink: #171717;
+  --ink-2: #666666;
+  --ink-3: #999999;
+  --line: #e8e8e8;
+  --blue: #2858e8;
+  --blue-hover: #1f47c4;
+  --blue-soft: #eef2fd;
   --navy: #0b1b3f;
   --navy-2: #13285a;
   --on-accent: #fff;
@@ -26,39 +26,39 @@
   --info-ink: #13308f;
   --bad: #c62828;
   --bad-soft: #fdecec;
-  --elegida: #1f4bff;
+  --elegida: #2858e8;
   --comun: #0b1b3f;
-  --focus-ring: #1f4bff40;
-  --radius: 14px;
-  --shadow: 0 1px 2px #0b1b3f0a, 0 4px 16px #0b1b3f0d;
-  --shadow-sm: 0 1px 3px #00000014;
+  --focus-ring: #2858e833;
+  --radius: 18px;
+  --shadow: none;
+  --shadow-sm: none;
   --shadow-lg: 0 8px 30px #0003;
   /* Inicio con estilo de lista (como los ajustes del teléfono) */
-  --lista-bg: #f2f2f7;
+  --lista-bg: #fff;
   --lista-fila: #fff;
-  --lista-sep: #c6c6c8;
-  --lista-toque: #e5e5ea;
-  --lista-ink: #000;
-  --lista-gris: #8e8e93;
-  --lista-cap: #6d6d72;
-  --lista-flecha: #c4c4c7;
+  --lista-sep: #e8e8e8;
+  --lista-toque: #f5f5f5;
+  --lista-ink: #171717;
+  --lista-gris: #666666;
+  --lista-cap: #999999;
+  --lista-flecha: #c4c4c4;
   /* Rayita de las tablas que van sobre fondo claro u oscuro (cuenta del límite) */
   --linea-neutra: #7f7f7f40;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0b1120;
-    --bg-soft: #141c2e;
-    --surface: #101829;
-    --topbar-bg: #0b1120eb;
-    --ink: #eef1f7;
-    --ink-2: #b6bdcc;
-    --ink-3: #8a93a6;
-    --line: #253049;
-    --blue: #6b8aff;
-    --blue-hover: #8aa2ff;
-    --blue-soft: #18234a;
+    --bg: #0a0a0a;
+    --bg-soft: #1a1a1a;
+    --surface: #111111;
+    --topbar-bg: #0a0a0aeb;
+    --ink: #ededed;
+    --ink-2: #a3a3a3;
+    --ink-3: #737373;
+    --line: #262626;
+    --blue: #4f7bff;
+    --blue-hover: #6f93ff;
+    --blue-soft: #16203d;
     --navy: #1d2f63;
     --navy-2: #26397a;
     --on-navy-muted: #b3c0e3;
@@ -70,36 +70,36 @@
     --info-ink: #b9c8ff;
     --bad: #ff7a7a;
     --bad-soft: #341719;
-    --elegida: #6b8aff;
+    --elegida: #4f7bff;
     --comun: #9fb0d9;
-    --focus-ring: #6b8aff55;
-    --shadow: 0 1px 2px #0006, 0 4px 16px #0005;
-    --shadow-sm: 0 1px 3px #0008;
+    --focus-ring: #4f7bff55;
+    --shadow: none;
+    --shadow-sm: none;
     --shadow-lg: 0 8px 30px #000a;
-    --lista-bg: #000;
-    --lista-fila: #1c1c1e;
-    --lista-sep: #38383a;
-    --lista-toque: #2c2c2e;
-    --lista-ink: #fff;
-    --lista-gris: #8d8d93;
-    --lista-cap: #8d8d93;
-    --lista-flecha: #5a5a5f;
+    --lista-bg: #0a0a0a;
+    --lista-fila: #111111;
+    --lista-sep: #262626;
+    --lista-toque: #1a1a1a;
+    --lista-ink: #ededed;
+    --lista-gris: #a3a3a3;
+    --lista-cap: #737373;
+    --lista-flecha: #525252;
     --linea-neutra: #7f7f7f40;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0b1120;
-  --bg-soft: #141c2e;
-  --surface: #101829;
-  --topbar-bg: #0b1120eb;
-  --ink: #eef1f7;
-  --ink-2: #b6bdcc;
-  --ink-3: #8a93a6;
-  --line: #253049;
-  --blue: #6b8aff;
-  --blue-hover: #8aa2ff;
-  --blue-soft: #18234a;
+  --bg: #0a0a0a;
+  --bg-soft: #1a1a1a;
+  --surface: #111111;
+  --topbar-bg: #0a0a0aeb;
+  --ink: #ededed;
+  --ink-2: #a3a3a3;
+  --ink-3: #737373;
+  --line: #262626;
+  --blue: #4f7bff;
+  --blue-hover: #6f93ff;
+  --blue-soft: #16203d;
   --navy: #1d2f63;
   --navy-2: #26397a;
   --on-navy-muted: #b3c0e3;
@@ -111,20 +111,20 @@
   --info-ink: #b9c8ff;
   --bad: #ff7a7a;
   --bad-soft: #341719;
-  --elegida: #6b8aff;
+  --elegida: #4f7bff;
   --comun: #9fb0d9;
-  --focus-ring: #6b8aff55;
-  --shadow: 0 1px 2px #0006, 0 4px 16px #0005;
-  --shadow-sm: 0 1px 3px #0008;
+  --focus-ring: #4f7bff55;
+  --shadow: none;
+  --shadow-sm: none;
   --shadow-lg: 0 8px 30px #000a;
-  --lista-bg: #000;
-  --lista-fila: #1c1c1e;
-  --lista-sep: #38383a;
-  --lista-toque: #2c2c2e;
-  --lista-ink: #fff;
-  --lista-gris: #8d8d93;
-  --lista-cap: #8d8d93;
-  --lista-flecha: #5a5a5f;
+  --lista-bg: #0a0a0a;
+  --lista-fila: #111111;
+  --lista-sep: #262626;
+  --lista-toque: #1a1a1a;
+  --lista-ink: #ededed;
+  --lista-gris: #a3a3a3;
+  --lista-cap: #737373;
+  --lista-flecha: #525252;
   --linea-neutra: #7f7f7f40;
   color-scheme: dark;
 }
@@ -168,7 +168,7 @@ h3,
 h4 {
   letter-spacing: -0.02em;
   margin: 0;
-  font-weight: 800;
+  font-weight: 600;
 }
 h1 {
   font-size: 26px;
@@ -215,7 +215,7 @@ a {
   align-items: center;
   gap: 10px;
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 600;
   display: flex;
 }
 .brand-mark {
@@ -239,7 +239,7 @@ a {
   white-space: nowrap;
   border-radius: 10px;
   padding: 8px 14px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
 }
 .nav a:hover {
@@ -336,7 +336,7 @@ main {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .campo .ayuda {
   color: var(--ink-3);
@@ -346,7 +346,7 @@ main {
 .campo .err {
   color: var(--bad);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .input-wrap {
   align-items: center;
@@ -358,7 +358,7 @@ main {
   color: var(--ink-3);
   pointer-events: none;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   position: absolute;
 }
 .input-wrap .pre {
@@ -379,7 +379,7 @@ textarea {
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
-  font-weight: 700;
+  font-weight: 600;
   transition:
     border-color 0.15s,
     box-shadow 0.15s;
@@ -431,7 +431,7 @@ textarea {
   border-radius: 8px;
   padding: 7px 12px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .seg button.on {
   color: var(--ink);
@@ -450,7 +450,7 @@ textarea {
   gap: 8px;
   min-height: 42px;
   padding: 10px 16px;
-  font-weight: 800;
+  font-weight: 600;
   text-decoration: none;
   display: inline-flex;
 }
@@ -511,7 +511,7 @@ textarea {
   border-bottom: 0;
 }
 .prod-name {
-  font-weight: 800;
+  font-weight: 600;
 }
 .prod-meta {
   color: var(--ink-3);
@@ -525,7 +525,7 @@ textarea {
   gap: 8px;
   margin: 6px 0 2px;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 600;
   display: flex;
 }
 .dot {
@@ -580,19 +580,19 @@ textarea {
   text-transform: uppercase;
   opacity: 0.85;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .precio-card .v {
   letter-spacing: -0.03em;
   margin: 6px 0 2px;
   font-size: 34px;
-  font-weight: 900;
+  font-weight: 600;
   line-height: 1.05;
 }
 .precio-card .v small {
   opacity: 0.8;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .precio-card .d {
   opacity: 0.85;
@@ -605,7 +605,7 @@ textarea {
   gap: 6px;
   padding: 4px 10px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
   display: inline-flex;
 }
 .tag.ok {
@@ -654,7 +654,7 @@ textarea {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .kpi .v {
   letter-spacing: -0.02em;
@@ -662,7 +662,7 @@ textarea {
   text-overflow: ellipsis;
   margin-top: 2px;
   font-size: 22px;
-  font-weight: 900;
+  font-weight: 600;
   overflow: hidden;
 }
 .kpi .s {
@@ -701,7 +701,7 @@ th {
   white-space: nowrap;
   padding: 10px 8px;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 600;
 }
 td {
   border-bottom: 1px solid var(--line);
@@ -727,7 +727,7 @@ table.compacta td {
 tr.total td {
   border-top: 1.5px solid var(--ink);
   border-bottom: 0;
-  font-weight: 900;
+  font-weight: 600;
 }
 tbody tr.click {
   cursor: pointer;
@@ -764,11 +764,11 @@ th.sortable:hover {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .cmp .v {
   font-size: 20px;
-  font-weight: 900;
+  font-weight: 600;
 }
 .aviso {
   border-radius: 12px;
@@ -796,7 +796,7 @@ th.sortable:hover {
   color: var(--ok);
 }
 .aviso b {
-  font-weight: 900;
+  font-weight: 600;
 }
 .toast {
   top: calc(env(safe-area-inset-top, 0px) + 12px);
@@ -807,7 +807,7 @@ th.sortable:hover {
   border-radius: 12px;
   max-width: calc(100vw - 32px);
   padding: 12px 18px;
-  font-weight: 700;
+  font-weight: 600;
   position: fixed;
   left: 50%;
   transform: translate(-50%);
@@ -825,7 +825,7 @@ th.sortable:hover {
   border-radius: 6px;
   padding: 2px 8px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
   display: inline-block;
 }
 .muted {
@@ -849,7 +849,7 @@ th.sortable:hover {
 details summary {
   cursor: pointer;
   color: var(--blue);
-  font-weight: 800;
+  font-weight: 600;
 }
 .formula {
   background: var(--bg-soft);
@@ -869,7 +869,7 @@ details summary {
   flex-wrap: wrap;
   gap: 14px;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   display: flex;
 }
 .legend span {
@@ -923,7 +923,7 @@ table.productos-cfg td:first-child {
   text-underline-offset: 3px;
   margin-top: 8px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   display: inline-block;
 }
@@ -944,7 +944,7 @@ table.productos-cfg td:first-child {
   font-weight: 600;
 }
 .rinde b {
-  font-weight: 900;
+  font-weight: 600;
 }
 .rinde.bien {
   background: var(--ok-soft);
@@ -985,7 +985,7 @@ table.productos-cfg td:first-child {
 }
 .resumen-enc {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 .resumen-tabla {
   table-layout: fixed;
@@ -1160,11 +1160,11 @@ table.productos-cfg td:first-child {
 }
 .gastos-tabla tr.sub td {
   border-top: 2px solid var(--line);
-  font-weight: 800;
+  font-weight: 600;
 }
 .gastos-tabla tr.tot td {
   background: var(--blue-soft);
-  font-weight: 900;
+  font-weight: 600;
 }
 .gastos-tabla .mut {
   color: var(--ink-3);
@@ -1189,13 +1189,13 @@ table.productos-cfg td:first-child {
   color: var(--ok);
   margin: 0;
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .calc-no {
   color: var(--bad);
   margin: 0;
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .calc-nota {
   margin: 10px 0 6px;
@@ -1211,13 +1211,13 @@ table.productos-cfg td:first-child {
   color: var(--blue);
   letter-spacing: -0.02em;
   font-size: 40px;
-  font-weight: 900;
+  font-weight: 600;
   line-height: 1.1;
 }
 .calc-grande small {
   color: var(--ink-3);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .calc-taco {
   color: var(--ink-2);
@@ -1267,7 +1267,7 @@ html.en-inicio body:before {
   letter-spacing: 0.01em;
   margin: 0 4px;
   font-size: 34px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .inicio-s {
   color: var(--lista-gris);
@@ -1480,7 +1480,7 @@ input.pin-campo:focus {
 .pin-tarjeta .err {
   color: var(--bad);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 input.pin-campo {
   width: 100%;
@@ -1490,7 +1490,7 @@ input.pin-campo {
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   outline: none;
   height: 56px;
   border-radius: 14px;
@@ -1531,7 +1531,7 @@ input.pin-campo::placeholder {
   margin-bottom: 6px;
   padding: 4px 10px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
   display: inline-block;
 }
 .calc-modo.hoy {
@@ -1565,7 +1565,7 @@ input.pin-campo::placeholder {
 }
 .pv-nom {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .pv-hoy {
   color: var(--ink-3);
@@ -1578,7 +1578,7 @@ input.pin-campo::placeholder {
 .pv-min {
   font-variant-numeric: tabular-nums;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .pv-dif {
   color: var(--ink-3);
@@ -1630,7 +1630,7 @@ input.pin-campo::placeholder {
 }
 .cuenta-lim tr.tot td {
   border-bottom: 0;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 /* Textos explicativos más chicos y suaves, para que resalten los números (artefacto, 24/11/2026) */
@@ -1653,15 +1653,15 @@ p.muted,
 .resumen-concl li,
 .cmp .s {
   line-height: 1.45;
-  color: var(--ink-3) !important;
+  color: var(--ink-2) !important;
   font-size: 12px !important;
-  font-weight: 500 !important;
+  font-weight: 400 !important;
 }
 .calc-nota2 b,
 .calc-como b,
 .resumen-concl b {
   color: var(--ink-2);
-  font-weight: 800;
+  font-weight: 600;
 }
 .precio-card .d,
 .precio-card .exp,
@@ -1697,7 +1697,7 @@ p.muted,
   opacity: 0.75;
   font: inherit;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -1714,4 +1714,155 @@ p.muted,
 .rinde-detalle ul {
   margin: 0 0 6px;
   padding-left: 20px;
+}
+
+/* ============================================================================
+   Estilo liviano (como GoBoard), 04/12/2026. Solo aspecto: letra del sistema,
+   pesos 400/500/600, grises neutros, tarjetas y campos con borde fino y sin
+   sombra, menú tipo pestañas, botón principal azul. Colores solo con variables.
+   ============================================================================ */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  font-weight: 400;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.inicio {
+  font-family: inherit;
+}
+
+/* Tarjetas: blancas, borde fino, esquinas redondeadas, sin sombra */
+.card,
+.pin-tarjeta {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+.inicio-grupo {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.kpi,
+.soft,
+.cmp {
+  border-radius: 12px;
+}
+
+/* Formularios: rótulos sin mayúsculas ni negrita, campos livianos */
+.campo > label,
+.lbl {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+}
+.campo .ayuda {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+input[type="text"],
+input[type="date"],
+input[type="search"],
+input[type="password"],
+select,
+textarea {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-weight: 400;
+}
+.input-wrap .pre,
+.input-wrap .suf {
+  font-weight: 400;
+}
+/* Fecha en el iPhone: a lo ancho y alineada a la izquierda, como los demás campos */
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+}
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+/* Menú de arriba: pestañas; la activa con fondo gris muy claro */
+.nav a,
+.nav a.ir-inicio {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.nav a:hover {
+  color: var(--ink);
+  background: var(--bg-soft);
+}
+.nav a.activo {
+  color: var(--ink);
+  background: var(--bg-soft);
+}
+
+/* Botones */
+.btn {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+}
+.btn:hover {
+  border-color: var(--ink-3);
+}
+.btn.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--on-accent);
+}
+.btn.primary:hover {
+  background: var(--blue-hover);
+  border-color: var(--blue-hover);
+}
+.btn.ghost {
+  background: none;
+  border-color: transparent;
+  color: var(--blue);
+}
+.btn.ghost:hover {
+  background: var(--blue-soft);
+}
+.btn.danger {
+  color: var(--bad);
+}
+.seg button {
+  font-weight: 500;
+}
+
+/* Tablas y números: información en 400, rótulos en gris suave */
+th {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+td {
+  font-weight: 400;
+}
+tr.total td,
+.gastos-tabla tr.tot td,
+.cuenta-lim tr.tot td {
+  font-weight: 600;
+}
+.kpi .t,
+.cmp .t,
+.card-head .sub {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+b,
+strong {
+  font-weight: 600;
 }

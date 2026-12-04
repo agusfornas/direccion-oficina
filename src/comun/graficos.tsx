@@ -9,7 +9,7 @@ export const COLOR = {
   texto: "var(--ink-2)",
   fondo: "var(--surface)",
 };
-export const TICK = { fill: COLOR.texto, fontSize: 12, fontWeight: 600 };
+export const TICK = { fill: COLOR.texto, fontSize: 12, fontWeight: 500 };
 /** "2026-11" → "Nov 26" */
 export const mesCorto = (m: string) => `${MESES[Number(m.slice(5, 7)) - 1].slice(0, 3)} ${m.slice(2, 4)}`;
 export const CURSOR_BARRA = { fill: "var(--blue-soft)", fillOpacity: 0.6 };
@@ -39,9 +39,9 @@ export function Tooltip({
         fontSize: 13,
       }}
     >
-      <div style={{ fontWeight: 800, marginBottom: 4 }}>{label ? nombreMes(label) : ""}</div>
+      <div style={{ fontWeight: 600, marginBottom: 4 }}>{label ? nombreMes(label) : ""}</div>
       {payload.map((p) => (
-        <div key={p.name} style={{ display: "flex", gap: 8, alignItems: "center", fontWeight: 600 }}>
+        <div key={p.name} style={{ display: "flex", gap: 8, alignItems: "center", fontWeight: 500 }}>
           <i style={{ width: 10, height: 10, borderRadius: 3, background: p.color }} />
           {p.name}: <b>{fmt(p.value)}</b>
         </div>
