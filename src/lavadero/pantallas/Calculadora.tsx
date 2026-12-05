@@ -70,19 +70,7 @@ export function Calculadora() {
           </p>
         </div>
       </div>
-      <div className="card">
-        <div className="grid g2">
-          <Campo label="Kg por taco">{(id) => <Numero id={id} value={kgTaco} onChange={setKgTaco} suf="kg" placeholder="32" />}</Campo>
-          <Campo
-            label="Tacos por viaje"
-            ayuda={fletePorTaco ? `Flete por taco: ${$(fletePorTaco)} (viaje de ${plata(config.flete.costoViaje, 0)}). Solo para esta cuenta.` : "Solo para esta cuenta."}
-          >
-            {(id) => <Numero id={id} value={tacosUsados} onChange={setTacosViaje} suf="tacos" placeholder={tacosConfig || "0"} />}
-          </Campo>
-          <Campo label="Precio que pide el productor">{(id) => <Numero id={id} value={pide} onChange={setPide} pre="$" suf="/kg" placeholder="0" />}</Campo>
-        </div>
-      </div>
-      {d && d.faltantes.length > 0 && <div className="aviso warn">Falta configurar precio de venta o mano de obra de: {d.faltantes.join(", ")}.</div>}
+      {/* 05/12/2026: el Precio límite arriba de todo (sale de Configuración); los campos, debajo. */}
       {d && (
         <div className="card">
           <div className="calc-head">
@@ -143,6 +131,19 @@ export function Calculadora() {
           )}
         </div>
       )}
+      <div className="card">
+        <div className="grid g2">
+          <Campo label="Kg por taco">{(id) => <Numero id={id} value={kgTaco} onChange={setKgTaco} suf="kg" placeholder="32" />}</Campo>
+          <Campo
+            label="Tacos por viaje"
+            ayuda={fletePorTaco ? `Flete por taco: ${$(fletePorTaco)} (viaje de ${plata(config.flete.costoViaje, 0)}). Solo para esta cuenta.` : "Solo para esta cuenta."}
+          >
+            {(id) => <Numero id={id} value={tacosUsados} onChange={setTacosViaje} suf="tacos" placeholder={tacosConfig || "0"} />}
+          </Campo>
+          <Campo label="Precio que pide el productor">{(id) => <Numero id={id} value={pide} onChange={setPide} pre="$" suf="/kg" placeholder="0" />}</Campo>
+        </div>
+      </div>
+      {d && d.faltantes.length > 0 && <div className="aviso warn">Falta configurar precio de venta o mano de obra de: {d.faltantes.join(", ")}.</div>}
 
       <div className={`card ${hayHoy ? "calc-hoy" : ""}`}>
         <div className="calc-head">
