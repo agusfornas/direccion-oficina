@@ -1687,34 +1687,6 @@ p.muted,
   }
 }
 
-/* "Ver más" dentro de la franja del rendimiento */
-/* Mismo aspecto que el "Ver más" de las tarjetas de precios: color del texto, subrayado. */
-.ver-mas {
-  border: 0;
-  background: none;
-  padding: 0;
-  color: inherit;
-  opacity: 0.75;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.rinde-detalle {
-  margin-top: 6px;
-  color: var(--ink-2);
-  font-size: 13px;
-  font-weight: 500;
-}
-.rinde-detalle p {
-  margin: 6px 0;
-}
-.rinde-detalle ul {
-  margin: 0 0 6px;
-  padding-left: 20px;
-}
 
 /* ============================================================================
    Estilo liviano (como GoBoard), 04/12/2026. Solo aspecto: letra del sistema,
