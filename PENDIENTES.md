@@ -42,8 +42,8 @@ Lista viva. Se tacha cuando está hecho y probado.
   esperado vs. lo que dio y "no compensa". En el detalle sigue "A negociar" (27/11/2026).
 - [x] "Tocá para ver la explicación" / "Tocá para cerrar" pasan a "Ver más" / "Ver menos", todos con el mismo
   aspecto (Lavadero y Transporte) (27/11/2026).
-- [x] Se sacó la explicación de cómo sale el % de rendimiento ("Cómo sale el N %" y el "Ver más" de la franja),
-  a pedido: la franja queda solo con "Rindió el N % del óptimo" (05/12/2026).
+- [x] "Ver más" del Recomendado: "Cómo sale el N %" (este taco y el óptimo en kilos × $ por kilo) (27/11/2026).
+- [x] La franja "Rindió el N % del óptimo" queda solo con el porcentaje, sin "Ver más" (05/12/2026).
 
 ## Fórmulas
 - [x] Rendimiento: ninguna calidad compensa a la otra. Elegida y Común cuentan solo hasta su óptimo
