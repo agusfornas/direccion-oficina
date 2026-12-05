@@ -1,9 +1,9 @@
 // Panel de resultado de una partida: precios, rendimiento, planilla, resumen y gastos.
 // Se usa en "Nueva partida" (en vivo mientras se carga) y en el detalle del historial.
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Kpi, useDesplegable } from "../../comun/ui";
 import { numero, numeroFijo, numeroOCero, plata, porcentaje, type Decimal } from "../../comun/numeros";
-import { comoSaleRendimiento, explicarLimite, explicarRecomendado, resumenPartida, sinPrecioPedido } from "../explicaciones";
+import { explicarLimite, explicarRecomendado, resumenPartida, sinPrecioPedido } from "../explicaciones";
 import type { ResultadoPartida } from "../tipos";
 
 /** Texto con **negritas**. */
@@ -278,10 +278,6 @@ export function Resultado({ r, productor }: { r: ResultadoPartida; productor?: s
   // El productor pide más de lo que podés pagar: se avisa debajo del "No aplica" (26/11/2026).
   const pctRinde = porcentaje(String(Number(rec.factorRendimiento) * 100), 0);
   const pideSobreTope = rec.base === "PEDIDO" && rec.limitadoPor === "LIMITE";
-  // Cuando no hay tarjeta del Recomendado, su explicación del rendimiento va en "Ver más".
-  const comoSale = comoSaleRendimiento(r);
-  const detalleRinde = explicarRecomendado(r).filter((t) => t.startsWith("Taco de ") || t.includes(" de más") || comoSale.includes(t));
-  const [verMas, setVerMas] = useState(false);
   const pideDeMas = !sinPedido && r.precioSolicitado !== null && r.precioLimite !== null && Number(r.precioSolicitado) > Number(r.precioLimite) + 0.005;
   const porKg = (v: string | null) => (
     <div className="v">
@@ -317,7 +313,7 @@ export function Resultado({ r, productor }: { r: ResultadoPartida; productor?: s
           <Explicacion abierta={limiteAbierto} textos={explicarLimite(r, productor)} extra={<CuentaLimite r={r} />} />
         </div>
         {/* Sin la tarjeta del Recomendado: sin precio pedido, o cuando lo que pide pasa el tope
-            (26/11/2026; el aviso amarillo explica la cuenta y "Ver más" el rendimiento). */}
+            (26/11/2026; el aviso amarillo explica la cuenta). */}
         {!sinPedido && !pideSobreTope && (
           <div className="precio-card blue clic" {...propsRec}>
             <div className="t">Precio Recomendado</div>
@@ -361,19 +357,6 @@ export function Resultado({ r, productor }: { r: ResultadoPartida; productor?: s
       {rec.factorRendimiento !== null && hayProduccion && (
         <div className={`rinde mt ${Number(rec.factorRendimiento) >= 1 ? "bien" : Number(rec.factorRendimiento) >= 0.9 ? "medio" : "bajo"}`}>
           Rindió <b>el {porcentaje(String(Number(rec.factorRendimiento) * 100), 0)} del óptimo</b>.
-          {pideSobreTope && detalleRinde.length > 0 && (
-            <>
-              {" "}
-              <button type="button" className="ver-mas" aria-expanded={verMas} onClick={() => setVerMas((v) => !v)}>
-                {verMas ? "Ver menos" : "Ver más"}
-              </button>
-              {verMas && (
-                <div className="rinde-detalle">
-                  <Textos textos={detalleRinde} />
-                </div>
-              )}
-            </>
-          )}
         </div>
       )}
       {rec.base === "PEDIDO" && rec.limitadoPor === "LIMITE" && (
