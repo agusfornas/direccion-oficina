@@ -36,6 +36,10 @@ export interface EntradaViaje {
   observaciones: string;
   /** Si se le suma IVA a lo cobrado. */
   conIva?: boolean;
+  /** Vuelta (04/12/2026, opcionales: los viajes anteriores no los tienen). */
+  fechaVuelta?: string;
+  origenVuelta?: string;
+  destinoVuelta?: string;
 }
 
 export interface ResultadoViaje {

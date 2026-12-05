@@ -1,4 +1,5 @@
 // Pantalla "Nuevo viaje" (y "Corregir viaje" cuando viene editarId).
+import { CampoFecha } from "../../comun/CampoFecha";
 import { SelectProvincia } from "../../comun/provincias";
 import { useEffect, useMemo, useState } from "react";
 import { ErrorApp } from "../../comun/servidor";
@@ -14,7 +15,7 @@ import { ivaTexto, ResultadoViajeVista } from "./ResultadoViaje";
 // "Duplicar": el detalle deja acá el viaje y abre #t-nuevo.
 let paraRepetir: EntradaViaje | null = null;
 export function repetirViaje(e: EntradaViaje) {
-  paraRepetir = { ...JSON.parse(JSON.stringify(e)), fecha: hoy() };
+  paraRepetir = { ...JSON.parse(JSON.stringify(e)), fecha: hoy(), fechaVuelta: "" };
   ir("#t-nuevo");
 }
 
@@ -47,7 +48,13 @@ export function NuevoViaje({ editarId }: { editarId?: number }) {
   }, [editarId]);
 
   const poner = <K extends keyof EntradaViaje>(campo: K, v: EntradaViaje[K]) => {
-    setForm((f) => ({ ...f, [campo]: v }));
+    setForm((f) => {
+      const n = { ...f, [campo]: v };
+      // La vuelta se completa sola al revés de la ida, mientras no la cambies a mano.
+      if (campo === "destino" && (!f.origenVuelta || f.origenVuelta === f.destino)) n.origenVuelta = v as string;
+      if (campo === "origen" && (!f.destinoVuelta || f.destinoVuelta === f.origen)) n.destinoVuelta = v as string;
+      return n;
+    });
     setErrores((e) => {
       const n = { ...e };
       delete n[campo];
@@ -103,11 +110,14 @@ export function NuevoViaje({ editarId }: { editarId?: number }) {
               <h2>Datos del viaje</h2>
             </div>
             <div className="grid g2">
-              <Campo label="Fecha" error={errores.fecha}>
-                {(id) => <input id={id} type="date" value={form.fecha} onChange={(e) => poner("fecha", e.target.value)} />}
-              </Campo>
               <Campo label="Unidad (opcional)">
                 {(id) => <input id={id} type="text" value={form.camion} onChange={(e) => poner("camion", e.target.value)} placeholder="Patente o nombre" />}
+              </Campo>
+            </div>
+            <h3 className="viaje-tramo">Ida</h3>
+            <div className="grid g3">
+              <Campo label="Fecha de ida" error={errores.fecha}>
+                {(id) => <CampoFecha id={id} value={form.fecha} onChange={(v) => poner("fecha", v)} invalido={!!errores.fecha} />}
               </Campo>
               <Campo label="Origen">
                 {(id) => <SelectProvincia id={id} value={form.origen} onChange={(v) => poner("origen", v)} vacio="Elegí la provincia" />}
@@ -116,6 +126,20 @@ export function NuevoViaje({ editarId }: { editarId?: number }) {
                 {(id) => (
                   <SelectProvincia id={id} value={form.destino} onChange={(v) => poner("destino", v)} invalido={!!errores.destino} vacio="Elegí la provincia" />
                 )}
+              </Campo>
+            </div>
+            <h3 className="viaje-tramo">Vuelta</h3>
+            <div className="grid g3">
+              <Campo label="Fecha de vuelta" error={errores.fechaVuelta}>
+                {(id) => (
+                  <CampoFecha id={id} value={form.fechaVuelta ?? ""} onChange={(v) => poner("fechaVuelta", v)} invalido={!!errores.fechaVuelta} />
+                )}
+              </Campo>
+              <Campo label="Origen de la vuelta">
+                {(id) => <SelectProvincia id={id} value={form.origenVuelta ?? ""} onChange={(v) => poner("origenVuelta", v)} vacio="Elegí la provincia" />}
+              </Campo>
+              <Campo label="Destino de la vuelta">
+                {(id) => <SelectProvincia id={id} value={form.destinoVuelta ?? ""} onChange={(v) => poner("destinoVuelta", v)} vacio="Elegí la provincia" />}
               </Campo>
             </div>
           </div>

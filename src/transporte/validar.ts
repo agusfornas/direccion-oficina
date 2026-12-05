@@ -30,6 +30,10 @@ export function validarViaje(e: EntradaViaje): Errores {
   const t: Errores = {};
   if (!/^\d{4}-\d{2}-\d{2}$/.test(e.fecha)) t.fecha = "Fecha inválida.";
   if (!e.destino.trim()) t.destino = "Ingresá el destino.";
+  // Vuelta (opcional): si tiene fecha, válida y no antes de la ida.
+  const fv = e.fechaVuelta ?? "";
+  if (fv !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(fv)) t.fechaVuelta = "Fecha inválida.";
+  else if (fv !== "" && /^\d{4}-\d{2}-\d{2}$/.test(e.fecha) && fv < e.fecha) t.fechaVuelta = "La vuelta no puede ser antes de la ida.";
   const monto = (campo: keyof EntradaViaje, msg: string, obligatorio = false) => {
     const v = String(e[campo] ?? "");
     if (v === "") {
@@ -57,6 +61,8 @@ export function limpiarViaje(e: EntradaViaje): EntradaViaje {
     camion: e.camion.trim(),
     origen: e.origen.trim(),
     destino: e.destino.trim(),
+    ...(e.origenVuelta !== undefined ? { origenVuelta: e.origenVuelta.trim() } : {}),
+    ...(e.destinoVuelta !== undefined ? { destinoVuelta: e.destinoVuelta.trim() } : {}),
     fleteIda: limpio(e.fleteIda),
     fleteVuelta: limpio(e.fleteVuelta),
     km: limpio(e.km),

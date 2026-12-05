@@ -227,9 +227,13 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   ok(true, 'config de transporte guardada');
   await page.goto(URL + '#t-nuevo');
   await page.waitForSelector('text=Datos del viaje');
-  ok((await page.getByLabel('Origen').inputValue()) === 'Mendoza', 'el origen viene con Mendoza elegido');
-  await page.getByLabel('Destino').selectOption('Santa Fe');
-  ok((await page.getByLabel('Origen').inputValue()) === 'Mendoza' && (await page.getByLabel('Destino').inputValue()) === 'Santa Fe', 'origen y destino se eligen de la lista de provincias');
+  ok((await page.getByLabel('Origen', { exact: true }).inputValue()) === 'Mendoza', 'el origen viene con Mendoza elegido');
+  await page.getByLabel('Destino', { exact: true }).selectOption('Santa Fe');
+  ok((await page.getByLabel('Origen', { exact: true }).inputValue()) === 'Mendoza' && (await page.getByLabel('Destino', { exact: true }).inputValue()) === 'Santa Fe', 'origen y destino se eligen de la lista de provincias');
+  ok((await page.getByLabel('Origen de la vuelta').inputValue()) === 'Santa Fe' && (await page.getByLabel('Destino de la vuelta').inputValue()) === 'Mendoza',
+    'la vuelta se completa sola al revés de la ida');
+  await page.getByLabel('Fecha de vuelta').fill(await page.getByLabel('Fecha de ida').inputValue());
+  ok((await texto()).match(/\d\d\/\d\d\/\d{4}/) !== null, 'las fechas se ven como 04/12/2026');
   await page.getByLabel('Flete de ida').fill('800.000');
   await page.getByLabel('Flete de vuelta').fill('0');
   await page.getByLabel('Km totales').fill('600');

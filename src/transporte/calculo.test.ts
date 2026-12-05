@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error: archivo JS copiado de la v1, sin tipos
 import { BH, HH, UH, WH, GH, KH, VH } from "../pruebas/original/transporte-v1.js";
-import { calcularViaje, consumoCada100, resumenViajes, viajeVacio } from "./calculo";
+import { calcularViaje, consumoCada100, CONFIG_INICIAL_TRANSPORTE, resumenViajes, viajeVacio } from "./calculo";
 import { limpiarConfigTransporte, limpiarViaje, validarConfigTransporte, validarViaje } from "./validar";
 import type { ConfigTransporte, EntradaViaje } from "./tipos";
 
@@ -79,5 +79,23 @@ describe("Transporte: arreglos de la v2", () => {
     // 100 km × 35 L/100 = 35 L × 1,25 = 43,75 L × $1000 = $43.750 (la v1 multiplicaba por 1250)
     expect(r.gastoCamion).toBe("43750");
     expect(BH(e, c).gastoCamion).toBe("43750000");
+  });
+});
+
+describe("Transporte: vuelta del viaje (04/12/2026)", () => {
+  const base = { ...viajeVacio(), destino: "Buenos Aires", fleteIda: "100", fleteVuelta: "0", km: "100", fecha: "2026-12-04" };
+  it("la vuelta es opcional; si tiene fecha, no puede ser antes de la ida", () => {
+    expect(validarViaje(limpiarViaje({ ...base, fechaVuelta: "" })).fechaVuelta).toBeUndefined();
+    expect(validarViaje(limpiarViaje({ ...base, fechaVuelta: "2026-12-07" })).fechaVuelta).toBeUndefined();
+    expect(validarViaje(limpiarViaje({ ...base, fechaVuelta: "2026-12-04" })).fechaVuelta).toBeUndefined();
+    expect(validarViaje(limpiarViaje({ ...base, fechaVuelta: "2026-12-01" })).fechaVuelta).toBe("La vuelta no puede ser antes de la ida.");
+  });
+  it("se guarda origen y destino de la vuelta; los viajes viejos sin vuelta siguen igual", () => {
+    const e = limpiarViaje({ ...base, fechaVuelta: "2026-12-07", origenVuelta: " Buenos Aires ", destinoVuelta: "Mendoza" });
+    expect([e.fechaVuelta, e.origenVuelta, e.destinoVuelta]).toEqual(["2026-12-07", "Buenos Aires", "Mendoza"]);
+    const { fechaVuelta: _a, origenVuelta: _b, destinoVuelta: _c, ...viejo } = base;
+    expect(limpiarViaje(viejo)).not.toHaveProperty("origenVuelta");
+    // La cuenta no cambia por la vuelta.
+    expect(calcularViaje(e, CONFIG_INICIAL_TRANSPORTE)).toEqual(calcularViaje(limpiarViaje(viejo), CONFIG_INICIAL_TRANSPORTE));
   });
 });

@@ -1,5 +1,6 @@
 // Pantalla "Estadísticas" de Lavadero: totales del día, mes o año, gráficos por mes,
 // tabla mensual y comparación por productor.
+import { CampoFecha } from "../../comun/CampoFecha";
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ResponsiveContainer, Tooltip as RTooltip, XAxis, YAxis } from "recharts";
 import { descargar } from "../../comun/servidor";
@@ -102,7 +103,7 @@ export function Estadisticas() {
             <span className="lbl">Período</span>
             <Opciones etiqueta="Período" value={periodo} onChange={setPeriodo} options={[["DIA", "Día"], ["MES", "Mes"], ["ANIO", "Año"]]} />
           </div>
-          {periodo === "DIA" && <Campo label="Día">{(id) => <input id={id} type="date" value={dia} onChange={(e) => e.target.value && setDia(e.target.value)} />}</Campo>}
+          {periodo === "DIA" && <Campo label="Día">{(id) => <CampoFecha id={id} value={dia} onChange={(v) => v && setDia(v)} />}</Campo>}
           {periodo === "MES" && (
             <Campo label="Mes">
               {(id) => (

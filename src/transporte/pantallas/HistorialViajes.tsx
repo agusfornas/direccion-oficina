@@ -12,7 +12,7 @@ export function HistorialViajes() {
     const t = busqueda.trim().toLowerCase();
     if (!viajes || !t) return viajes;
     return viajes.filter((v) =>
-      [v.input.destino, v.input.origen, v.input.chofer, v.input.camion, v.input.observaciones, fechaCorta(v.input.fecha)].some((x) =>
+      [v.input.destino, v.input.origen, v.input.destinoVuelta ?? "", v.input.origenVuelta ?? "", v.input.chofer, v.input.camion, v.input.observaciones, fechaCorta(v.input.fecha)].some((x) =>
         (x ?? "").toLowerCase().includes(t),
       ),
     );
