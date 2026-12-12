@@ -70,6 +70,7 @@ Lista viva. Se tacha cuando está hecho y probado.
   carga, descarga, juntada). Calcula costo de la bolsa terminada, ganancia por bolsa, bolsas y ganancia del viaje.
   Colecciones nuevas zpartidas y zconfig.
 - [x] Bolsas del viaje = kg del viaje ÷ kg por bolsa (476), sin descontar el descarte: decisión del dueño (12/12/2026).
+- [x] Descarte también en Nueva partida: viene con el de Configuración y se cambia solo para esa partida (12/12/2026).
 
 ## Para decidir (no se tocó para no cambiar resultados)
 - [x] Precio pedido opcional: vacío o 0 se puede guardar ("A negociar", sin recomendado) (26/11/2026).

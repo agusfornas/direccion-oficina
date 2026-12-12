@@ -254,6 +254,12 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   await page.getByLabel('Precio que pide el productor').fill('350');
   await page.waitForTimeout(200);
   ok((await texto()).includes('$ 10.887,00'), 'zapallo: bolsa terminada $ 10.887 (ejemplo del dueño)');
+  ok((await page.getByLabel('Descarte').inputValue()) === '10', 'zapallo: el descarte viene con el de Configuración (10 %)');
+  await page.getByLabel('Descarte').fill('0');
+  await page.waitForTimeout(200);
+  ok((await texto()).includes('$ 10.152,00'), 'zapallo: sin descarte, la bolsa cuesta $ 10.152');
+  await page.getByLabel('Descarte').fill('10');
+  await page.waitForTimeout(200);
   await page.getByLabel('Tu precio de venta').fill('13.000');
   await page.waitForTimeout(200);
   ok((await texto()).includes('$ 2.113,00') && (await texto()).includes('476'), 'zapallo: ganancia $ 2.113 por bolsa y 476 bolsas');

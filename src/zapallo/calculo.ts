@@ -1,6 +1,7 @@
 // Cuenta de Zapallo: costo de una bolsa terminada y ganancia con tu precio de venta.
 //
 //   zapallo de la bolsa = precio que pide × (1 + % descarte) × kg de la bolsa
+//                         (% descarte de la partida; si está vacío, el de Configuración)
 //   flete               = precio del flete ÷ kg del viaje × kg de la bolsa
 //   carga / descarga / juntada = $ por kg × kg de la bolsa
 //   costo de la bolsa   = zapallo + mano de obra + bolsa + flete + carga + descarga + juntada
@@ -29,6 +30,7 @@ export const partidaZapalloVacia = (): EntradaZapallo => ({
   fecha: hoy(),
   precioPide: "",
   precioVenta: "",
+  descartePct: "",
   notas: "",
 });
 
@@ -36,7 +38,8 @@ export const partidaZapalloVacia = (): EntradaZapallo => ({
 export function calcularZapallo(e: EntradaZapallo, c: ConfigZapallo): ResultadoZapallo {
   const n = numeroOCero;
   const kg = n(c.kgBolsa);
-  const precioConDescarte = n(e.precioPide).times(new Decimal(1).plus(n(c.descartePct).div(100)));
+  const descarte = (e.descartePct ?? "").trim() !== "" ? n(e.descartePct) : n(c.descartePct);
+  const precioConDescarte = n(e.precioPide).times(new Decimal(1).plus(descarte.div(100)));
   const zapalloBolsa = precioConDescarte.times(kg);
   const flete = n(c.kgViaje).gt(0) ? n(c.precioFlete).div(n(c.kgViaje)).times(kg) : new Decimal(0);
   const carga = n(c.cargaKg).times(kg);
@@ -49,6 +52,7 @@ export function calcularZapallo(e: EntradaZapallo, c: ConfigZapallo): ResultadoZ
   const gananciaBolsa = hayVenta ? n(e.precioVenta).minus(costoTotal) : null;
   return {
     kgBolsa: texto(kg),
+    descartePct: texto(descarte),
     precioConDescarte: texto(precioConDescarte),
     zapalloBolsa: texto(zapalloBolsa),
     manoObra: texto(n(c.manoObra)),

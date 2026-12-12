@@ -37,11 +37,15 @@ export interface EntradaZapallo {
   precioPide: string;
   /** $ por bolsa a la que vendés (opcional: sin esto no hay ganancia). */
   precioVenta: string;
+  /** % de descarte de esta partida. Vacío = el de Configuración. */
+  descartePct?: string;
   notas: string;
 }
 
 export interface ResultadoZapallo {
   kgBolsa: string;
+  /** % de descarte usado en la cuenta (el de la partida o, si está vacío, el de Configuración). */
+  descartePct: string;
   /** Precio por kg con el descarte sumado. */
   precioConDescarte: string;
   /** Zapallo de una bolsa: precio con descarte × kg de la bolsa. */

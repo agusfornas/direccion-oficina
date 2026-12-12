@@ -18,7 +18,7 @@ export function ResultadoZapallo({
   const filas: [string, string, string][] = [
     [
       "Zapallo",
-      `${plata(e.precioPide || "0")} + ${numeroFijo(c.descartePct || "0", 0)} % de descarte = ${plata(r.precioConDescarte)} × ${kg} kg`,
+      `${plata(e.precioPide || "0")} + ${numeroFijo(r.descartePct ?? c.descartePct ?? "0", 1).replace(/,0$/, "")} % de descarte = ${plata(r.precioConDescarte)} × ${kg} kg`,
       r.zapalloBolsa,
     ],
     ["Mano de obra", "por bolsa", r.manoObra],

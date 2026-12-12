@@ -21,7 +21,11 @@ export function NuevaPartidaZapallo() {
   useEffect(() => {
     datos
       .configActual()
-      .then((v) => setCfg(v.config))
+      .then((v) => {
+        setCfg(v.config);
+        // El descarte viene con el de Configuración; se cambia solo para esta partida.
+        setForm((f) => (f.descartePct ? f : { ...f, descartePct: v.config.descartePct }));
+      })
       .catch((e) => setError(mensajeDe(e)));
   }, []);
 
@@ -64,7 +68,7 @@ export function NuevaPartidaZapallo() {
           <button
             className="btn"
             onClick={() => {
-              setForm(partidaZapalloVacia());
+              setForm({ ...partidaZapalloVacia(), descartePct: cfg.descartePct });
               setIntento(false);
             }}
           >
@@ -98,6 +102,11 @@ export function NuevaPartidaZapallo() {
           <Campo label="Precio que pide el productor" error={marcados.precioPide}>
             {(id) => (
               <Numero id={id} value={form.precioPide} onChange={(v) => poner("precioPide", v)} pre="$" suf="/kg" invalido={!!marcados.precioPide} />
+            )}
+          </Campo>
+          <Campo label="Descarte" ayuda={`Solo para esta partida. En Configuración: ${cfg.descartePct} %.`} error={marcados.descartePct}>
+            {(id) => (
+              <Numero id={id} value={form.descartePct ?? ""} onChange={(v) => poner("descartePct", v)} suf="%" invalido={!!marcados.descartePct} />
             )}
           </Campo>
           <Campo label="Tu precio de venta" ayuda="Por bolsa. Con esto se calcula la ganancia." error={marcados.precioVenta}>

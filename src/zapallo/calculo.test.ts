@@ -54,3 +54,25 @@ describe("Zapallo: lo que escribe la persona", () => {
     expect(validarConfigZapallo({ ...CONFIG_INICIAL_ZAPALLO, kgBolsa: "0" }).kgBolsa).toBeDefined();
   });
 });
+
+describe("Zapallo: descarte de la partida (12/12/2026)", () => {
+  it("vacío usa el de Configuración (10 %); 0 % = sin descarte", () => {
+    const con = calcularZapallo(partida("350", ""), CONFIG_INICIAL_ZAPALLO);
+    expect(con.descartePct).toBe("10");
+    expect(con.costoTotal).toBe("10887");
+    const sin = calcularZapallo({ ...partida("350", ""), descartePct: "0" }, CONFIG_INICIAL_ZAPALLO);
+    expect(sin.descartePct).toBe("0");
+    expect(sin.zapalloBolsa).toBe("7350"); // 350 × 21
+    expect(sin.costoTotal).toBe("10152"); // 7.350 + 2.802
+    expect(sin.bolsas).toBe("476"); // el descarte no cambia las bolsas
+  });
+  it("otro % solo para la partida", () => {
+    const r = calcularZapallo(limpiarPartidaZapallo({ ...partidaZapalloVacia(), productor: "X", precioPide: "350", precioVenta: "", descartePct: "5" }), CONFIG_INICIAL_ZAPALLO);
+    expect(r.precioConDescarte).toBe("367.5");
+    expect(r.zapalloBolsa).toBe("7717.5");
+  });
+  it("descarte negativo o inválido se marca", () => {
+    expect(validarPartidaZapallo({ ...partida("350", ""), descartePct: "-1" }).descartePct).toBeDefined();
+    expect(validarPartidaZapallo({ ...partida("350", ""), descartePct: "abc" }).descartePct).toBeDefined();
+  });
+});

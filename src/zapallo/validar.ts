@@ -11,6 +11,7 @@ export function limpiarPartidaZapallo(e: EntradaZapallo): EntradaZapallo {
     fecha: e.fecha,
     precioPide: normalizarNumero(e.precioPide),
     precioVenta: normalizarNumero(e.precioVenta),
+    descartePct: normalizarNumero(e.descartePct ?? ""),
     notas: (e.notas ?? "").trim(),
   };
 }
@@ -22,6 +23,8 @@ export function validarPartidaZapallo(e: EntradaZapallo): Errores {
   if (!(leerNumero(e.precioPide)?.gt(0) ?? false)) t.precioPide = "Ingresá el precio que pide por kg.";
   const v = leerNumero(e.precioVenta);
   if (!esNumeroOVacio(e.precioVenta) || (v !== null && v.lt(0))) t.precioVenta = "Precio inválido.";
+  const d = leerNumero(e.descartePct ?? "");
+  if (!esNumeroOVacio(e.descartePct ?? "") || (d !== null && d.lt(0))) t.descartePct = "Porcentaje inválido (0 si no hubo descarte).";
   return t;
 }
 
