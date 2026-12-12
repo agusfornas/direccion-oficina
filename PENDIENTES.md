@@ -59,6 +59,11 @@ Lista viva. Se tacha cuando está hecho y probado.
   destinoVuelta). Se completa sola al revés de la ida. Se ve en el detalle y en el Excel (04/12/2026).
 - [x] Fechas siempre como 04/12/2026 (antes el iPhone mostraba "dic 4, 2026"), en todas las pantallas (04/12/2026).
 
+## Calculadora de Lavadero
+- [x] Reorganizada en un menú (12/12/2026): "Datos de la cuenta" compartidos (kg por taco, tacos por viaje,
+  precio que pide; temporales, salen de Configuración) y tres herramientas en su propia pantalla: Precio
+  límite de compra, Precios de venta de hoy y Precio de venta. Mismas cuentas (calculadora.ts sin cambios).
+
 ## Aspecto
 - [x] Estilo liviano como GoBoard: letra del sistema, pesos 400/500/600, grises neutros (#171717, #666, #999,
   #E8E8E8), tarjetas y campos con borde fino sin sombra, rótulos sin mayúsculas, menú tipo pestañas, botón

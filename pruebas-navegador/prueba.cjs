@@ -194,22 +194,54 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   await page.waitForTimeout(500);
   ok((await page.locator('.recharts-bar-rectangle').count()) > 0, 'gráficos dibujados');
   await page.screenshot({ path: OUT + '/05-estadisticas.png', fullPage: true });
+  // --- Calculadora: menú con datos compartidos y tres herramientas ---
+  const limiteKg = async () => {
+    const m = (await texto()).match(/Con tus precios de Configuración\$ ([\d.,]+)/);
+    return m ? m[1] : null;
+  };
   await page.goto(URL + '#calculadora');
-  await page.waitForSelector('text=Precio límite de compra');
+  await page.waitForSelector('text=Datos de la cuenta');
+  ok((await texto()).includes('Compartidos') && (await page.locator('.calc-herramienta').count()) === 3, 'calculadora: menú con datos compartidos y 3 herramientas');
+  // 1. Precio límite sin precio pedido
+  await page.click('a.calc-herramienta:has-text("Precio límite de compra")');
+  await page.waitForSelector('text=Con tus precios de Configuración');
+  const limite1 = await limiteKg();
+  ok(limite1 !== null, 'calculadora: precio límite sin precio pedido (' + limite1 + ')');
+  // 2 y 3. Con precio pedido que no alcanza: aumento necesario
+  await page.click('a:has-text("← Calculadora")');
+  await page.click('button:has-text("Editar datos")');
   await page.getByLabel('Precio que pide el productor').fill('900');
-  await page.waitForTimeout(200);
-  ok((await texto()).includes('No lo podés pagar'), 'calculadora: 900 no alcanza');
+  await page.click('button:has-text("Listo")');
+  ok((await texto()).includes('pide $ 900,00/kg'), 'calculadora: el resumen muestra el precio pedido');
+  await page.click('a.calc-herramienta:has-text("Precio límite de compra")');
+  await page.waitForSelector('text=No lo podés pagar');
+  ok(/\+[\d,]+ % a todos/.test(await texto()) && (await limiteKg()) === limite1, 'calculadora: 900 no alcanza, muestra el aumento y el límite no cambia');
+  await page.click('summary:has-text("Cómo se calcula")');
+  ok((await texto()).includes('Lo que queda para la zanahoria'), 'calculadora: explica el precio límite');
+  // 7. Cambiar los datos compartidos cambia las herramientas
+  await page.click('a:has-text("Cambiar datos")');
+  await page.click('button:has-text("Editar datos")');
+  await page.getByLabel('Tacos por viaje').fill('300');
+  await page.click('button:has-text("Listo")');
+  await page.click('a.calc-herramienta:has-text("Precio límite de compra")');
+  await page.waitForSelector('text=Con tus precios de Configuración');
+  const limite300 = await limiteKg();
+  ok(limite300 !== null && limite300 !== limite1 && (await texto()).includes('300 tacos por viaje'), 'calculadora: con otros tacos por viaje el límite cambia (' + limite300 + ')');
+  // 4 y 5. Precios de venta de hoy y volver a Configuración
+  await page.goto(URL + '#calculadora-hoy');
   await page.getByLabel('Cubitos', { exact: true }).fill('9000');
   await page.waitForSelector('text=Precio límite con los precios de hoy');
-  ok(/Subió \$ [\d.,]+ por kilo/.test(await texto()), 'calculadora: con Cubitos más caro, el límite sube');
+  ok(/Subió \$ [\d.,]+ por kilo/.test(await texto()) && (await texto()).includes('Con los precios de Configuración: $ ' + limite300), 'calculadora: con Cubitos más caro, el límite sube');
+  await page.screenshot({ path: OUT + '/06-calculadora.png', fullPage: true });
+  await page.click('button:has-text("Volver a los precios de Configuración")');
+  ok(!(await texto()).includes('Precio límite con los precios de hoy') && (await page.getByLabel('Cubitos', { exact: true }).inputValue()) === '', 'calculadora: vuelve a los precios de Configuración');
+  // 6. Precio de venta
+  await page.goto(URL + '#calculadora-venta');
   await page.getByLabel('Precio que pagás la zanahoria').fill('300');
   await page.waitForSelector('.pv-fila');
   ok((await page.locator('.pv-fila').count()) > 0 && (await texto()).includes('Mín. $'), 'calculadora: precio mínimo de venta por producto');
-  await page.click('summary:has-text("Cómo calcula la Calculadora")');
-  ok((await texto()).includes('3. Precio de venta') && (await texto()).includes('Factor:'), 'calculadora: explica las tres cuentas');
-  await page.screenshot({ path: OUT + '/06-calculadora.png', fullPage: true });
-  await page.click('button:has-text("Volver a los precios de Configuración")');
-  ok(!(await texto()).includes('Precio límite con los precios de hoy'), 'calculadora: vuelve a los precios de Configuración');
+  await page.click('summary:has-text("Cómo se calcula")');
+  ok((await texto()).includes('3. Precio de venta') && (await texto()).includes('Factor:'), 'calculadora: explica el precio de venta');
 
   // --- Transporte ---
   await page.goto(URL + '#t-configuracion');
@@ -302,7 +334,7 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   await cel.screenshot({ path: OUT + '/09-estadisticas-oscuro.png', fullPage: true });
 
   // En el celular ningún campo puede tener letra de menos de 16: si no, el iPhone hace zoom al tocarlo.
-  for (const h of ['#nueva', '#configuracion', '#calculadora', '#t-nuevo', '#t-configuracion', '#t-calculadora', '#z-nueva', '#z-configuracion']) {
+  for (const h of ['#nueva', '#configuracion', '#calculadora-venta', '#t-nuevo', '#t-configuracion', '#t-calculadora', '#z-nueva', '#z-configuracion']) {
     await cel.goto(URL + h);
     await cel.waitForSelector('main input');
     const chicos = await cel.evaluate(() =>
