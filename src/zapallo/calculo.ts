@@ -128,3 +128,48 @@ export function precioVentaMinimo(c: ConfigZapallo, pideTexto: string, descarteT
   const minimo = costo.div(new Decimal(1).minus(g.div(100)));
   return { r, costo, gananciaPct: g, minimo, ganancia: minimo.minus(costo) };
 }
+
+// ---------------------------------------------------------------------------------------
+// Evaluación de partida (12/12/2026): una partida con más descarte que el normal te cuesta más,
+// porque pagás kilos que después tirás. El precio recomendado es el que, con el descarte de esta
+// partida, te deja la bolsa al mismo costo que con el descarte normal (el de la cuenta):
+//
+//   precio recomendado = precio que pide × (1 + descarte normal) ÷ (1 + descarte de la partida)
+//                        (350 × 1,10 ÷ 1,20 = 320,83)
+//   Si la partida tiene igual o menos descarte que el normal, el recomendado es lo que pide.
+//   impacto por bolsa  = costo de la bolsa con este descarte − costo con el normal  (11.622 − 10.887 = 735)
+//   impacto del viaje  = impacto por bolsa × bolsas del viaje                        (735 × 476 = 349.860)
+
+/** Textos tal como los escribe la persona. Devuelve null si falta algún dato. */
+export function evaluarPartida(c: ConfigZapallo, pideTexto: string, descarteTexto: string, normalTexto: string) {
+  const pide = leerEscrito(pideTexto);
+  const d = leerEscrito(descarteTexto);
+  const dn = leerEscrito(normalTexto);
+  if (pide === null || pide.lte(0) || d === null || d.lt(0) || dn === null || dn.lt(0)) return null;
+  const cuenta = (desc: Decimal) =>
+    calcularZapallo({ productor: "", fecha: "", precioPide: pide.toString(), precioVenta: "", descartePct: desc.toString(), notas: "" }, c);
+  const normal = cuenta(dn);
+  const partida = cuenta(d);
+  const costoNormal = numeroOCero(normal.costoTotal);
+  const costoPartida = numeroOCero(partida.costoTotal);
+  const impactoBolsa = costoPartida.minus(costoNormal);
+  const bolsas = numeroOCero(partida.bolsas);
+  const baja = d.gt(dn);
+  const recomendado = baja ? pide.times(dn.div(100).plus(1)).div(d.div(100).plus(1)) : pide;
+  return {
+    pide,
+    descartePct: d,
+    normalPct: dn,
+    kgBolsa: numeroOCero(partida.kgBolsa),
+    normal,
+    partida,
+    costoNormal,
+    costoPartida,
+    impactoBolsa,
+    bolsas,
+    impactoViaje: impactoBolsa.times(bolsas),
+    baja,
+    recomendado,
+    rebajaKg: pide.minus(recomendado),
+  };
+}

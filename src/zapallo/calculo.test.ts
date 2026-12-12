@@ -1,7 +1,7 @@
 // Pruebas de la cuenta de Zapallo, con el ejemplo del dueño (12/12/2026).
 import { describe, expect, it } from "vitest";
 import { Decimal } from "../comun/numeros";
-import { calcularZapallo, CONFIG_INICIAL_ZAPALLO, cuantoPuedoPagar, partidaZapalloVacia, precioVentaMinimo } from "./calculo";
+import { calcularZapallo, CONFIG_INICIAL_ZAPALLO, cuantoPuedoPagar, evaluarPartida, partidaZapalloVacia, precioVentaMinimo } from "./calculo";
 import { limpiarConfigZapallo, limpiarPartidaZapallo, validarConfigZapallo, validarPartidaZapallo } from "./validar";
 
 const partida = (pide: string, venta: string) =>
@@ -124,5 +124,29 @@ describe("Zapallo: calculadora, precio de venta mínimo (12/12/2026)", () => {
     expect(r.costo.toString()).toBe("10887");
     expect(r.minimo.toDecimalPlaces(2).toString()).toBe("12096.67");
     expect(r.ganancia.toDecimalPlaces(2).toString()).toBe("1209.67"); // 10 % de 12.096,67
+  });
+});
+
+describe("Zapallo: evaluación de partida por descarte (12/12/2026)", () => {
+  it("pide $ 350 con 20 % de descarte (normal 10 %): recomendado $ 320,83", () => {
+    const e = evaluarPartida(CONFIG_INICIAL_ZAPALLO, "350", "20", "10")!;
+    expect(e.costoNormal.toString()).toBe("10887"); // 350 × 1,10 × 21 + 2.802
+    expect(e.costoPartida.toString()).toBe("11622"); // 350 × 1,20 × 21 + 2.802
+    expect(e.impactoBolsa.toString()).toBe("735");
+    expect(e.impactoViaje.toString()).toBe("349860"); // 735 × 476
+    expect(e.baja).toBe(true);
+    expect(e.recomendado.toFixed(2)).toBe("320.83"); // 350 × 1,10 ÷ 1,20
+    // con el recomendado, la bolsa cuesta lo mismo que con el descarte normal
+    expect(e.recomendado.times(1.2).times(21).plus(2802).toFixed(2)).toBe("10887.00");
+  });
+  it("con igual o menos descarte que el normal, el recomendado es lo que pide", () => {
+    const e = evaluarPartida(CONFIG_INICIAL_ZAPALLO, "350", "5", "10")!;
+    expect(e.baja).toBe(false);
+    expect(e.recomendado.toString()).toBe("350");
+    expect(e.impactoBolsa.toString()).toBe("-367.5"); // 350 × 0,05 × 21 menos de costo
+  });
+  it("sin precio o con datos vacíos no calcula", () => {
+    expect(evaluarPartida(CONFIG_INICIAL_ZAPALLO, "", "20", "10")).toBeNull();
+    expect(evaluarPartida(CONFIG_INICIAL_ZAPALLO, "350", "", "10")).toBeNull();
   });
 });
