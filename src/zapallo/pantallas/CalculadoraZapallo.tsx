@@ -160,15 +160,15 @@ export function CalculadoraZapallo() {
               <div className="card">
                 <div className="calc-head">
                   <h2>Precio recomendado</h2>
-                  <span className="sub">Lo que conviene pagarle al productor por kg</span>
+                  <span className="sub">Lo que le pagás al productor por kg</span>
                 </div>
                 <div className="calc-grande">
                   {$(evaluacion.recomendado)} <small>/ kg</small>
                 </div>
                 <p className="calc-nota2">
                   {evaluacion.baja
-                    ? `Con ${num(descPartida)} % de descarte, pagando esto la bolsa te cuesta lo mismo que con el ${num(descUsado)} % normal: ${$(evaluacion.rebajaKg)} menos por kg de lo que pide.`
-                    : `El descarte no pasa del ${num(descUsado)} % normal: podés pagar lo que pide.`}
+                    ? `Con ${num(descPartida)} % de descarte necesitás ${numeroFijo(evaluacion.kgBolsa.times(evaluacion.descartePct.div(100).plus(1)).toString(), 1)} kg para hacer una bolsa de ${num(kgUsado)} kg (con ${num(descUsado)} %: ${numeroFijo(evaluacion.kgBolsa.times(evaluacion.normalPct.div(100).plus(1)).toString(), 1)} kg).`
+                    : `Descarte dentro del ${num(descUsado)} % normal: le pagás lo que pide.`}
                 </p>
               </div>
               <div className="card">
