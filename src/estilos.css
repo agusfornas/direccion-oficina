@@ -34,6 +34,7 @@
   --shadow-sm: none;
   --shadow-lg: 0 8px 30px #0003;
   /* Inicio con estilo de lista (como los ajustes del teléfono) */
+  --verde: #4e8551;
   --lista-bg: #fff;
   --lista-fila: #fff;
   --lista-sep: #e8e8e8;
@@ -76,6 +77,7 @@
     --shadow: none;
     --shadow-sm: none;
     --shadow-lg: 0 8px 30px #000a;
+    --verde: #5c9a60;
     --lista-bg: #0a0a0a;
     --lista-fila: #111111;
     --lista-sep: #262626;
@@ -117,6 +119,7 @@
   --shadow: none;
   --shadow-sm: none;
   --shadow-lg: 0 8px 30px #000a;
+  --verde: #5c9a60;
   --lista-bg: #0a0a0a;
   --lista-fila: #111111;
   --lista-sep: #262626;
@@ -1884,4 +1887,9 @@ strong {
   .campo-fecha {
     font-size: 16px;
   }
+}
+
+/* Zapallo: ícono verde en el inicio (12/12/2026) */
+.inicio-fila .ic.verde {
+  background: var(--verde);
 }

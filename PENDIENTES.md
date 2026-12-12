@@ -64,6 +64,13 @@ Lista viva. Se tacha cuando está hecho y probado.
   #E8E8E8), tarjetas y campos con borde fino sin sombra, rótulos sin mayúsculas, menú tipo pestañas, botón
   principal azul #2858E8, fecha alineada en el iPhone. Solo estilos (04/12/2026).
 
+## Zapallo
+- [x] Sección nueva (12/12/2026): Nueva partida (productor, fecha, precio que pide por kg, tu precio de venta
+  por bolsa), Historial y Configuración (kg por bolsa, % descarte, mano de obra, bolsa, flete y kg del viaje,
+  carga, descarga, juntada). Calcula costo de la bolsa terminada, ganancia por bolsa, bolsas y ganancia del viaje.
+  Colecciones nuevas zpartidas y zconfig.
+- [ ] Bolsas del viaje: hoy es kg del viaje ÷ kg por bolsa (476). ¿Hay que descontar el descarte (≈ 432)?
+
 ## Para decidir (no se tocó para no cambiar resultados)
 - [x] Precio pedido opcional: vacío o 0 se puede guardar ("A negociar", sin recomendado) (26/11/2026).
 - [ ] **Precio pagado.** Se guarda vacío siempre (el formulario no lo pide), así que las estadísticas de
