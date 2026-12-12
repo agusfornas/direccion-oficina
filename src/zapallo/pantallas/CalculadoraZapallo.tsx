@@ -5,9 +5,9 @@
 //                             precio de venta, tus costos y tu ganancia (% de la venta)
 import { useEffect, useMemo, useState } from "react";
 import { IconoBilletera, IconoDatos, IconoDescarte } from "../../comun/IconosCalculadora";
-import { leerEscrito, numero, numeroFijo, plata, type Decimal } from "../../comun/numeros";
+import { leerEscrito, numeroFijo, numeroOCero, plata, type Decimal } from "../../comun/numeros";
 import { Campo, Cargando, mensajeDe, Numero, useHash } from "../../comun/ui";
-import { cuantoPuedoPagar, gananciaDe } from "../calculo";
+import { calcularZapallo, cuantoPuedoPagar, gananciaDe } from "../calculo";
 import * as datos from "../datos";
 import type { ConfigZapallo } from "../tipos";
 
@@ -66,7 +66,6 @@ export function CalculadoraZapallo() {
       </Campo>
     </div>
   );
-  const kg = num(kgUsado, 2);
 
   if (sub === "")
     return (
@@ -169,27 +168,93 @@ export function CalculadoraZapallo() {
                 </div>
                 <p className="calc-nota2">{`Cubre todos los costos y tu ${num(ganUsada)} % de la venta (${$(maximo.ganancia, 0)} por bolsa).`}</p>
               </div>
-              <div className="card">
-                <details>
-                  <summary>Cómo se calcula</summary>
-                  <div className="resumen-cuerpo calc-como">
-                    <ul>
-                      <li>{`Tu ganancia: ${num(ganUsada)} % de ${$(maximo.venta, 0)} = ${$(maximo.ganancia)}`}</li>
-                      <li>{`Gastos de la bolsa (mano de obra, bolsa, flete, carga, descarga y juntada): ${$(maximo.gastos)}`}</li>
-                      <li>{`Queda para el zapallo: ${$(maximo.venta, 0)} − ${$(maximo.gastos)} − ${$(maximo.ganancia)} = ${$(maximo.queda)}`}</li>
-                      <li>{`Kilos que pagás por bolsa, con el descarte: ${kg} kg × ${numeroFijo(String(1 + Number(leerEscrito(descUsado) ?? 0) / 100), 2)} = ${numero(maximo.kgPagados.toString(), 2)} kg`}</li>
-                      <li>
-                        {`${$(maximo.queda)} ÷ ${numero(maximo.kgPagados.toString(), 2)} kg = `}
-                        <b>{`${$(maximo.maximoKg)} por kilo`}</b>
-                      </li>
-                    </ul>
-                  </div>
-                </details>
-              </div>
             </>
           )}
+          <ComoCalculaMaximo cfg={cfg} descarte={descUsado} ganancia={ganUsada} maximo={maximo} />
         </>
       )}
     </>
+  );
+}
+
+/** "Cómo se calcula" del Precio máximo: siempre a la vista; con los números si ya cargaste la venta. */
+function ComoCalculaMaximo({
+  cfg,
+  descarte,
+  ganancia,
+  maximo,
+}: {
+  cfg: ConfigZapallo;
+  descarte: string;
+  ganancia: string;
+  maximo: ReturnType<typeof cuantoPuedoPagar>;
+}) {
+  const d = leerEscrito(descarte)?.toString() ?? "0";
+  const r = calcularZapallo({ productor: "", fecha: "", precioPide: "0", precioVenta: "", descartePct: d, notas: "" }, cfg);
+  const $ = (v: Decimal | string, dec = 2) => plata(v.toString(), dec);
+  const n = (v: Decimal | string, dec = 2) => numeroFijo(v.toString(), dec).replace(/,0+$/, "");
+  const kg = n(r.kgBolsa);
+  const kgPagados = numeroOCero(r.kgBolsa).times(numeroOCero(d).div(100).plus(1));
+  const gan = n(leerEscrito(ganancia)?.toString() ?? "0");
+  return (
+    <div className="card">
+      <details>
+        <summary>Cómo se calcula</summary>
+        <div className="resumen-cuerpo calc-como">
+          <p>
+            <b>1. Kilos que pagás por bolsa</b>
+          </p>
+          <ul>
+            <li>{`${kg} kg de la bolsa + ${n(d)} % de descarte: ${kg} × ${numeroFijo(numeroOCero(d).div(100).plus(1).toString(), 2)} = ${numeroFijo(kgPagados.toString(), 2)} kg`}</li>
+          </ul>
+          <p>
+            <b>2. Gastos por bolsa</b>
+          </p>
+          <ul>
+            <li>{`Mano de obra: ${$(r.manoObra)}`}</li>
+            <li>{`Bolsa: ${$(r.costoBolsa)}`}</li>
+            <li>{`Flete: ${$(cfg.precioFlete, 0)} ÷ ${n(cfg.kgViaje, 0)} kg × ${kg} kg = ${$(r.flete)}`}</li>
+            <li>{`Carga: ${$(cfg.cargaKg)} × ${kg} kg = ${$(r.carga)}`}</li>
+            <li>{`Descarga: ${$(cfg.descargaKg)} × ${kg} kg = ${$(r.descarga)}`}</li>
+            <li>{`Juntada: ${$(cfg.juntadaKg)} × ${kg} kg = ${$(r.juntada)}`}</li>
+            <li>
+              <b>{`Total de gastos: ${$(r.gastos)}`}</b>
+            </li>
+          </ul>
+          <p>
+            <b>3. Tu ganancia</b>
+          </p>
+          <ul>
+            <li>{maximo ? `${gan} % de ${$(maximo.venta, 0)} = ${$(maximo.ganancia)}` : `${gan} % de tu precio de venta.`}</li>
+          </ul>
+          <p>
+            <b>4. Lo que queda para el zapallo</b>
+          </p>
+          <ul>
+            <li>
+              {maximo
+                ? `${$(maximo.venta, 0)} − ${$(maximo.gastos)} − ${$(maximo.ganancia)} = ${$(maximo.queda)}`
+                : `Precio de venta − ${$(r.gastos)} de gastos − tu ganancia.`}
+            </li>
+          </ul>
+          <p>
+            <b>5. Precio máximo por kilo</b>
+          </p>
+          <ul>
+            <li>
+              {maximo ? (
+                <>
+                  {`${$(maximo.queda)} ÷ ${numeroFijo(maximo.kgPagados.toString(), 2)} kg = `}
+                  <b>{`${$(maximo.maximoKg)} por kilo`}</b>
+                </>
+              ) : (
+                `Lo que queda ÷ ${numeroFijo(kgPagados.toString(), 2)} kg.`
+              )}
+            </li>
+          </ul>
+          {!maximo && <p>Cargá tu precio de venta y la cuenta aparece con tus números.</p>}
+        </div>
+      </details>
+    </div>
   );
 }
