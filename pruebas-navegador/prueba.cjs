@@ -322,9 +322,12 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   await page.waitForSelector('text=Precio máximo por kg');
   await page.waitForTimeout(200);
   ok((await texto()).includes('$ 423,71'), 'zapallo calculadora: sin descarte, hasta $ 423,71 el kg (8.898 ÷ 21)');
-  await page.goto(URL + '#z-calculadora-descarte');
-  await page.waitForSelector('text=Próximamente');
-  ok(true, 'zapallo calculadora: simulador de descarte (próximamente)');
+  await page.goto(URL + '#z-calculadora-evaluacion');
+  await page.waitForSelector('text=Cargá el precio solicitado');
+  await page.getByLabel('Precio solicitado').fill('350');
+  await page.getByLabel('Descarte de la partida').fill('20');
+  await page.waitForTimeout(200);
+  ok((await texto()).includes('$ 291,67'), 'zapallo evaluación: pide 350 con 20 % de descarte (normal 0 % en esta prueba) → recomendado $ 291,67');
 
   await page.goto(URL + '#z-configuracion');
   await page.waitForSelector('text=Bolsa y descarte');
