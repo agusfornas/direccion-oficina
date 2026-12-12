@@ -115,7 +115,7 @@ function Inicio({ yo, alSalir }: { yo: string; alSalir: () => void }) {
           </span>
         </a>
         <a href="#z-nueva" className="inicio-fila">
-          <span className="ic verde">
+          <span className="ic calabaza">
             <IconoZapallo />
           </span>
           <span className="tx">
