@@ -4,7 +4,7 @@
 //   #inicio                          inicio (elegir Lavadero o Transporte)
 //   #nueva  #configuracion  #historial  #historial-12  #editar-12  #estadisticas  #calculadora   (Lavadero)
 //   #t-nuevo  #t-configuracion  #t-historial  #t-historial-7  #t-editar-7  #t-estadisticas  #t-calculadora   (Transporte)
-//   #z-nueva  #z-configuracion  #z-historial  #z-historial-3   (Zapallo)
+//   #z-nueva  #z-configuracion  #z-historial  #z-historial-3  #z-calculadora(-pagar|-venta)   (Zapallo)
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Entrada } from "./comun/Entrada";
 import { Personas } from "./comun/Personas";
@@ -20,6 +20,7 @@ import { ConfiguracionTransporte } from "./transporte/pantallas/ConfiguracionTra
 import { DetalleViaje } from "./transporte/pantallas/DetalleViaje";
 import { HistorialViajes } from "./transporte/pantallas/HistorialViajes";
 import { NuevoViaje } from "./transporte/pantallas/NuevoViaje";
+import { CalculadoraZapallo } from "./zapallo/pantallas/CalculadoraZapallo";
 import { ConfiguracionZapallo } from "./zapallo/pantallas/ConfiguracionZapallo";
 import { DetallePartidaZapallo } from "./zapallo/pantallas/DetallePartidaZapallo";
 import { HistorialZapallo } from "./zapallo/pantallas/HistorialZapallo";
@@ -50,6 +51,7 @@ const MENU_ZAPALLO: [string, string][] = [
   ["#z-nueva", "Nueva partida"],
   ["#z-configuracion", "Configuración"],
   ["#z-historial", "Historial"],
+  ["#z-calculadora", "Calculadora"],
 ];
 
 const IconoLavadero = () => (
@@ -118,7 +120,7 @@ function Inicio({ yo, alSalir }: { yo: string; alSalir: () => void }) {
           </span>
           <span className="tx">
             <span className="t">Zapallo</span>
-            <span className="d">Partidas, costos y ganancia</span>
+            <span className="d">Partidas, precios y calculadora</span>
           </span>
           <span className="ch" aria-hidden="true">
             ›
@@ -152,6 +154,7 @@ function pantallaPara(hash: string, yo: string, alSalir: () => void): { pantalla
     const id = num ? Number(num) : undefined;
     const base = { seccion: "Zapallo", menu: MENU_ZAPALLO, activo: `#z-${que}` };
     if (que === "configuracion") return { ...base, pantalla: <ConfiguracionZapallo /> };
+    if (que === "calculadora") return { ...base, pantalla: <CalculadoraZapallo /> };
     if (que === "historial" && id) return { ...base, pantalla: <DetallePartidaZapallo key={id} id={id} /> };
     if (que === "historial") return { ...base, pantalla: <HistorialZapallo /> };
     return { ...base, activo: "#z-nueva", pantalla: <NuevaPartidaZapallo key={hash} /> };
