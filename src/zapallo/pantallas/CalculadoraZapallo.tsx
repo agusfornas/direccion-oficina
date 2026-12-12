@@ -1,6 +1,6 @@
 // Calculadora de Zapallo (12/12/2026). Arriba "Datos de la cuenta" compartidos: kg por bolsa,
 // descarte y flete (vienen de Configuración; se pueden cambiar solo para simular). Herramientas:
-//   #z-calculadora-descarte   Simulador de descarte (a definir)
+//   #z-calculadora-evaluacion Evaluación de partida (a definir: precio solicitado y % de descarte)
 //   #z-calculadora-maximo     Precio máximo al productor: cuánto podés pagar por kg según tu
 //                             precio de venta, tus costos y tu ganancia (% de la venta)
 import { useEffect, useMemo, useState } from "react";
@@ -25,7 +25,7 @@ export function CalculadoraZapallo() {
   const [ganancia, setGanancia] = useState<string | null>(null);
   const hash = useHash();
   const resto = hash.replace(/^#\/?z-calculadora-?/, "");
-  const sub = resto === "descarte" || resto === "maximo" ? resto : "";
+  const sub = resto === "evaluacion" || resto === "maximo" ? resto : "";
 
   useEffect(() => {
     datos
@@ -98,11 +98,11 @@ export function CalculadoraZapallo() {
         </div>
         <div className="inicio-cap calc-cap">Herramientas</div>
         <div className="calc-herramientas">
-          <a className="calc-herramienta" href="#z-calculadora-descarte">
+          <a className="calc-herramienta" href="#z-calculadora-evaluacion">
             <IconoDescarte />
             <span className="tx">
-              <span className="t">Simulador de descarte</span>
-              <span className="d">Precio solicitado y porcentaje de descarte.</span>
+              <span className="t">Evaluación de partida</span>
+              <span className="d">Impacto en tus costos y precio recomendado.</span>
             </span>
             <span className="ch" aria-hidden="true">
               ›
@@ -129,14 +129,14 @@ export function CalculadoraZapallo() {
           <a href="#z-calculadora" className="btn sm ghost" style={{ marginLeft: -10 }}>
             ← Calculadora
           </a>
-          <h1>{sub === "descarte" ? "Simulador de descarte" : "Precio máximo al productor"}</h1>
+          <h1>{sub === "evaluacion" ? "Evaluación de partida" : "Precio máximo al productor"}</h1>
           <p>
             {resumen} · <a href="#z-calculadora">Cambiar datos</a>
           </p>
         </div>
       </div>
 
-      {sub === "descarte" && (
+      {sub === "evaluacion" && (
         <div className="card">
           <div className="vacio">Próximamente. Contanos cómo querés que funcione.</div>
         </div>
