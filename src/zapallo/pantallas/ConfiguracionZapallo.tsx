@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ErrorApp } from "../../comun/servidor";
 import { avisar, Campo, Cargando, mensajeDe, Numero } from "../../comun/ui";
+import { gananciaDe } from "../calculo";
 import * as datos from "../datos";
 import type { ConfigZapallo, VersionConfigZapallo } from "../tipos";
 import { limpiarConfigZapallo, validarConfigZapallo } from "../validar";
@@ -20,7 +21,7 @@ export function ConfiguracionZapallo() {
       .configActual()
       .then((v) => {
         setGuardada(v);
-        setForm({ ...v.config });
+        setForm({ ...v.config, gananciaPct: gananciaDe(v.config) });
       })
       .catch((e) => setError(mensajeDe(e)));
   useEffect(() => {
@@ -29,7 +30,8 @@ export function ConfiguracionZapallo() {
   const errores = useMemo(() => (form ? { ...validarConfigZapallo(limpiarConfigZapallo(form)), ...erroresServidor } : {}), [form, erroresServidor]);
   if (!form || !guardada) return <Cargando error={error} />;
 
-  const hayCambios = JSON.stringify(limpiarConfigZapallo(form)) !== JSON.stringify(limpiarConfigZapallo(guardada.config));
+  const hayCambios =
+    JSON.stringify(limpiarConfigZapallo(form)) !== JSON.stringify(limpiarConfigZapallo({ ...guardada.config, gananciaPct: gananciaDe(guardada.config) }));
   const poner = (campo: keyof ConfigZapallo, v: string) => {
     setForm((f) => ({ ...f!, [campo]: v }));
     setErroresServidor({});
@@ -55,7 +57,7 @@ export function ConfiguracionZapallo() {
   };
   const campo = (k: keyof ConfigZapallo, label: string, pre: string | undefined, suf: string, ayuda?: string) => (
     <Campo label={label} ayuda={ayuda} error={errores[k]}>
-      {(id) => <Numero id={id} value={form[k]} onChange={(v) => poner(k, v)} pre={pre} suf={suf} invalido={!!errores[k]} />}
+      {(id) => <Numero id={id} value={form[k] ?? ""} onChange={(v) => poner(k, v)} pre={pre} suf={suf} invalido={!!errores[k]} />}
     </Campo>
   );
 
@@ -67,7 +69,7 @@ export function ConfiguracionZapallo() {
           <p>Zapallo · versión vigente: {guardada.version}</p>
         </div>
         <div className="acciones">
-          <button className="btn" disabled={!hayCambios || guardando} onClick={() => setForm({ ...guardada.config })}>
+          <button className="btn" disabled={!hayCambios || guardando} onClick={() => setForm({ ...guardada.config, gananciaPct: gananciaDe(guardada.config) })}>
             Descartar cambios
           </button>
           <button className="btn primary" disabled={!hayCambios || guardando} onClick={guardar}>
@@ -90,6 +92,7 @@ export function ConfiguracionZapallo() {
             {campo("descartePct", "Descarte", undefined, "%", "Se suma al precio que pide el productor.")}
             {campo("manoObra", "Mano de obra", "$", "/bolsa")}
             {campo("costoBolsa", "Costo de la bolsa", "$", "/bolsa")}
+            {campo("gananciaPct", "Tu ganancia", undefined, "% de la venta", "La usa la Calculadora para decirte cuánto podés pagar. Como en Lavadero.")}
           </div>
         </div>
         <div className="card" style={{ margin: 0 }}>

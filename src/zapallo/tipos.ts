@@ -20,6 +20,8 @@ export interface ConfigZapallo {
   descargaKg: string;
   /** $ por kg: juntar el zapallo en el campo para subirlo al camión. */
   juntadaKg: string;
+  /** Tu ganancia, % de la venta (como en Lavadero). Opcional: las configuraciones viejas no lo tienen (= 10). */
+  gananciaPct?: string;
 }
 
 export interface VersionConfigZapallo {

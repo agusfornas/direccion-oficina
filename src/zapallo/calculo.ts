@@ -10,7 +10,7 @@
 //   ganancia del viaje  = ganancia por bolsa × bolsas
 // Si cambiás una fórmula: agregá una prueba en calculo.test.ts.
 import { hoy } from "../comun/fechas";
-import { Decimal, numeroOCero, texto } from "../comun/numeros";
+import { Decimal, leerEscrito, numeroOCero, texto } from "../comun/numeros";
 import type { ConfigZapallo, EntradaZapallo, ResultadoZapallo } from "./tipos";
 
 export const CONFIG_INICIAL_ZAPALLO: ConfigZapallo = {
@@ -23,7 +23,11 @@ export const CONFIG_INICIAL_ZAPALLO: ConfigZapallo = {
   cargaKg: "11",
   descargaKg: "11",
   juntadaKg: "20",
+  gananciaPct: "10",
 };
+
+/** % de ganancia de la configuración (10 si no lo tiene: configuraciones anteriores al 12/12/2026). */
+export const gananciaDe = (c: ConfigZapallo) => (c.gananciaPct ?? "").trim() || "10";
 
 export const partidaZapalloVacia = (): EntradaZapallo => ({
   productor: "",
@@ -67,4 +71,60 @@ export function calcularZapallo(e: EntradaZapallo, c: ConfigZapallo): ResultadoZ
     gananciaBolsa: gananciaBolsa ? texto(gananciaBolsa) : null,
     gananciaTotal: gananciaBolsa ? texto(gananciaBolsa.times(bolsas)) : null,
   };
+}
+
+// ---------------------------------------------------------------------------------------
+// Calculadora de Zapallo (12/12/2026): la cuenta al revés. Partís de tu precio de venta por
+// bolsa y tu % de ganancia (sobre la venta, como en Lavadero) y sale cuánto podés pagar por kg.
+//
+//   kg que pagás por bolsa = kg de la bolsa × (1 + % descarte)          (21 × 1,10 = 23,1)
+//   tu ganancia            = precio de venta × % ganancia               (13.000 × 10 % = 1.300)
+//   queda para el zapallo  = venta − gastos − tu ganancia               (13.000 − 2.802 − 1.300 = 8.898)
+//   precio máximo por kg   = queda ÷ kg que pagás                       (8.898 ÷ 23,1 = 385,19)
+// Y si el productor pide un precio: venta necesaria = (pide × kg que pagás + gastos) ÷ (1 − % ganancia).
+
+/** Textos tal como los escribe la persona. Devuelve null si falta algún dato. */
+export function cuantoPuedoPagar(c: ConfigZapallo, ventaTexto: string, descarteTexto: string, gananciaTexto: string, pideTexto: string) {
+  const venta = leerEscrito(ventaTexto);
+  const d = leerEscrito(descarteTexto);
+  const g = leerEscrito(gananciaTexto);
+  if (venta === null || venta.lte(0) || d === null || d.lt(0) || g === null || g.lt(0) || g.gte(100)) return null;
+  const base = calcularZapallo({ productor: "", fecha: "", precioPide: "0", precioVenta: "", descartePct: d.toString(), notas: "" }, c);
+  const kg = numeroOCero(base.kgBolsa);
+  if (!kg.gt(0)) return null;
+  const kgPagados = kg.times(new Decimal(1).plus(d.div(100)));
+  const gastos = numeroOCero(base.gastos);
+  const ganancia = venta.times(g).div(100);
+  const queda = venta.minus(gastos).minus(ganancia);
+  const maximoKg = queda.div(kgPagados);
+  const pide = leerEscrito(pideTexto);
+  const hayPide = pide !== null && pide.gt(0);
+  return {
+    venta,
+    descartePct: d,
+    gananciaPct: g,
+    kgBolsa: kg,
+    kgPagados,
+    gastos,
+    ganancia,
+    queda,
+    maximoKg,
+    pide: hayPide ? pide : null,
+    alcanza: hayPide ? pide.lte(maximoKg.plus(1e-6)) : null,
+    sobraKg: hayPide ? maximoKg.minus(pide) : null,
+    sobraBolsa: hayPide ? maximoKg.minus(pide).times(kgPagados) : null,
+    ventaNecesaria: hayPide ? pide.times(kgPagados).plus(gastos).div(new Decimal(1).minus(g.div(100))) : null,
+  };
+}
+
+/** Precio de venta mínimo: con lo que pide el productor, a cuánto vender la bolsa para guardar tu %. */
+export function precioVentaMinimo(c: ConfigZapallo, pideTexto: string, descarteTexto: string, gananciaTexto: string) {
+  const pide = leerEscrito(pideTexto);
+  const d = leerEscrito(descarteTexto);
+  const g = leerEscrito(gananciaTexto);
+  if (pide === null || pide.lte(0) || d === null || d.lt(0) || g === null || g.lt(0) || g.gte(100)) return null;
+  const r = calcularZapallo({ productor: "", fecha: "", precioPide: pide.toString(), precioVenta: "", descartePct: d.toString(), notas: "" }, c);
+  const costo = numeroOCero(r.costoTotal);
+  const minimo = costo.div(new Decimal(1).minus(g.div(100)));
+  return { r, costo, gananciaPct: g, minimo, ganancia: minimo.minus(costo) };
 }

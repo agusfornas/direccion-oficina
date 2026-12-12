@@ -40,6 +40,7 @@ export function limpiarConfigZapallo(c: ConfigZapallo): ConfigZapallo {
     cargaKg: n(c.cargaKg),
     descargaKg: n(c.descargaKg),
     juntadaKg: n(c.juntadaKg),
+    ...(c.gananciaPct !== undefined ? { gananciaPct: n(c.gananciaPct) } : {}),
   };
 }
 
@@ -55,5 +56,9 @@ export function validarConfigZapallo(c: ConfigZapallo): Errores {
   positivo("kgBolsa", "Ingresá los kg de la bolsa.");
   positivo("kgViaje", "Ingresá los kg del viaje.");
   for (const k of ["descartePct", "manoObra", "costoBolsa", "precioFlete", "cargaKg", "descargaKg", "juntadaKg"] as const) ceroOMas(k);
+  if (c.gananciaPct !== undefined) {
+    const g = leerNumero(c.gananciaPct);
+    if (g === null || g.lt(0) || g.gte(100)) t.gananciaPct = "Porcentaje entre 0 y 99.";
+  }
   return t;
 }

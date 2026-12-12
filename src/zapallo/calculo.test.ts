@@ -1,6 +1,7 @@
 // Pruebas de la cuenta de Zapallo, con el ejemplo del dueño (12/12/2026).
 import { describe, expect, it } from "vitest";
-import { calcularZapallo, CONFIG_INICIAL_ZAPALLO, partidaZapalloVacia } from "./calculo";
+import { Decimal } from "../comun/numeros";
+import { calcularZapallo, CONFIG_INICIAL_ZAPALLO, cuantoPuedoPagar, partidaZapalloVacia, precioVentaMinimo } from "./calculo";
 import { limpiarConfigZapallo, limpiarPartidaZapallo, validarConfigZapallo, validarPartidaZapallo } from "./validar";
 
 const partida = (pide: string, venta: string) =>
@@ -74,5 +75,54 @@ describe("Zapallo: descarte de la partida (12/12/2026)", () => {
   it("descarte negativo o inválido se marca", () => {
     expect(validarPartidaZapallo({ ...partida("350", ""), descartePct: "-1" }).descartePct).toBeDefined();
     expect(validarPartidaZapallo({ ...partida("350", ""), descartePct: "abc" }).descartePct).toBeDefined();
+  });
+});
+
+describe("Zapallo: calculadora, cuánto podés pagar (12/12/2026)", () => {
+  const c = CONFIG_INICIAL_ZAPALLO;
+  it("vendiendo a $ 13.000 y guardando el 10 % de la venta: hasta $ 385,19 por kg", () => {
+    const r = cuantoPuedoPagar(c, "13.000", "10", "10", "")!;
+    expect(r.kgPagados.toString()).toBe("23.1"); // 21 × 1,10
+    expect(r.gastos.toString()).toBe("2802");
+    expect(r.ganancia.toString()).toBe("1300"); // 10 % de 13.000
+    expect(r.queda.toString()).toBe("8898"); // 13.000 − 2.802 − 1.300
+    expect(r.maximoKg.toDecimalPlaces(2).toString()).toBe("385.19"); // 8.898 ÷ 23,1
+    expect(r.alcanza).toBeNull();
+  });
+  it("comprobación: pagando el máximo, la bolsa cuesta $ 11.700 y te quedan $ 1.300", () => {
+    const r = cuantoPuedoPagar(c, "13000", "10", "10", "")!;
+    const costo = calcularZapallo({ ...partidaZapalloVacia(), productor: "X", precioPide: r.maximoKg.toString(), precioVenta: "13000" }, c);
+    expect(Number(costo.costoTotal)).toBeCloseTo(11700, 6);
+    expect(Number(costo.gananciaBolsa)).toBeCloseTo(1300, 6);
+  });
+  it("sin ganancia (0 %): queda hecho en $ 441,47; sin descarte divide por 21", () => {
+    expect(cuantoPuedoPagar(c, "13000", "10", "0", "")!.maximoKg.toDecimalPlaces(2).toString()).toBe("441.47");
+    expect(cuantoPuedoPagar(c, "13000", "0", "10", "")!.maximoKg.toDecimalPlaces(2).toString()).toBe(new Decimal(8898).div(21).toDecimalPlaces(2).toString());
+  });
+  it("si el productor pide $ 350: lo podés pagar y te sobran $ 35,19 por kg", () => {
+    const r = cuantoPuedoPagar(c, "13000", "10", "10", "350")!;
+    expect(r.alcanza).toBe(true);
+    expect(r.sobraKg!.toDecimalPlaces(2).toString()).toBe("35.19");
+    expect(r.sobraBolsa!.toDecimalPlaces(0).toString()).toBe("813"); // 35,19 × 23,1
+    expect(r.ventaNecesaria!.toDecimalPlaces(2).toString()).toBe("12096.67"); // (8.085 + 2.802) ÷ 0,90
+  });
+  it("si pide $ 450: no alcanza; para pagarlo tenés que vender a $ 14.663,33", () => {
+    const r = cuantoPuedoPagar(c, "13000", "10", "10", "450")!;
+    expect(r.alcanza).toBe(false);
+    expect(r.ventaNecesaria!.toDecimalPlaces(2).toString()).toBe("14663.33"); // (450 × 23,1 + 2.802) ÷ 0,9 = 13.197 ÷ 0,9
+  });
+  it("faltan datos o datos inválidos: no hay cuenta", () => {
+    expect(cuantoPuedoPagar(c, "", "10", "10", "")).toBeNull();
+    expect(cuantoPuedoPagar(c, "13000", "-1", "10", "")).toBeNull();
+    expect(cuantoPuedoPagar(c, "13000", "10", "100", "")).toBeNull();
+  });
+});
+
+describe("Zapallo: calculadora, precio de venta mínimo (12/12/2026)", () => {
+  it("pide $ 350: la bolsa cuesta $ 10.887 y la tenés que vender a $ 12.096,67 para guardar el 10 %", () => {
+    const r = precioVentaMinimo(CONFIG_INICIAL_ZAPALLO, "350", "10", "10")!;
+    expect(r.costo.toString()).toBe("10887");
+    expect(r.minimo.toDecimalPlaces(2).toString()).toBe("12096.67");
+    expect(r.ganancia.toDecimalPlaces(2).toString()).toBe("1209.67"); // 10 % de 12.096,67
   });
 });
