@@ -168,8 +168,9 @@ export function CalculadoraZapallo() {
                 <p className="calc-nota2">
                   {evaluacion.baja
                     ? `Con ${num(descPartida)} % de descarte necesitás ${numeroFijo(evaluacion.kgBolsa.times(evaluacion.descartePct.div(100).plus(1)).toString(), 1)} kg para hacer una bolsa de ${num(kgUsado)} kg (con ${num(descUsado)} %: ${numeroFijo(evaluacion.kgBolsa.times(evaluacion.normalPct.div(100).plus(1)).toString(), 1)} kg).`
-                    : `Descarte dentro del ${num(descUsado)} % normal: le pagás lo que pide.`}
+                    : "Descarte dentro del rango normal. Sin penalización por descarte."}
                 </p>
+                {!evaluacion.baja && <p className="calc-nota2 muted">El precio de compra queda sujeto a tu negociación.</p>}
               </div>
               <div className="card">
                 <div className="calc-head">
