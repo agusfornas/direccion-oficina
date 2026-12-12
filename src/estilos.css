@@ -1979,3 +1979,62 @@ strong {
 .inicio-cap.calc-cap {
   margin-top: 24px;
 }
+
+/* ============================================================================
+   Escala tipográfica única (12/12/2026), tomada de Nueva partida:
+   título de pantalla 22 · título de tarjeta 18 · rótulo 14 (500) · secundario 12 ·
+   texto en campos 16 · botones 15 · número destacado 34. Las calculadoras se adaptan.
+   ============================================================================ */
+.calc-datos-resumen {
+  font-size: 14px;
+  font-weight: 400;
+}
+.calc-datos-nota,
+.calc-compartidos,
+.inicio-cap.calc-cap {
+  font-size: 12px;
+}
+.calc-herramienta .t {
+  font-size: 18px;
+  font-weight: 600;
+}
+.calc-herramienta .d {
+  font-size: 12px;
+}
+.calc-grande {
+  font-size: 34px;
+}
+.calc-grande small {
+  font-size: 15px;
+}
+.calc-si,
+.calc-no {
+  font-size: 18px;
+}
+.calc-precios {
+  font-size: 14px;
+}
+.pv-nom,
+.pv-min {
+  font-size: 14px;
+}
+.pv-nom {
+  font-weight: 500;
+}
+.pv-hoy,
+.pv-dif {
+  font-size: 12px;
+}
+/* Inicio y entrada: misma escala (título 22, filas como títulos de tarjeta 18, secundarios 12) */
+.inicio h1 {
+  font-size: 22px;
+}
+.inicio-s,
+.inicio-cap,
+.inicio-fila .d {
+  font-size: 12px;
+}
+.inicio-fila .t {
+  font-size: 18px;
+  font-weight: 600;
+}

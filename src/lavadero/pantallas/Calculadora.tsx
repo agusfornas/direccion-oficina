@@ -291,9 +291,9 @@ export function Calculadora() {
                     })()}
                   {dHoy.alcanza !== null &&
                     (dHoy.alcanza ? (
-                      <p className="calc-si mt-s" style={{ fontSize: 17 }}>{`Con estos precios podés pagar los ${$(pideNum ?? 0)} que pide.`}</p>
+                      <p className="calc-si mt-s">{`Con estos precios podés pagar los ${$(pideNum ?? 0)} que pide.`}</p>
                     ) : (
-                      <p className="calc-no mt-s" style={{ fontSize: 17 }}>{`Con estos precios no podés pagar los ${$(pideNum ?? 0)} que pide.`}</p>
+                      <p className="calc-no mt-s">{`Con estos precios no podés pagar los ${$(pideNum ?? 0)} que pide.`}</p>
                     ))}
                   <p className="calc-nota2">{`Cubre todos los costos y tu ${tuPct}\u00a0%.`}</p>
                 </div>
