@@ -257,6 +257,9 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   await page.getByLabel('Tu precio de venta').fill('13.000');
   await page.waitForTimeout(200);
   ok((await texto()).includes('$ 2.113,00') && (await texto()).includes('476'), 'zapallo: ganancia $ 2.113 por bolsa y 476 bolsas');
+  ok(!(await page.locator('text=Tu precio de venta − costo').isVisible()), 'zapallo: "Cómo se arma el costo" empieza cerrado');
+  await page.click('summary:has-text("Cómo se arma el costo")');
+  ok(await page.locator('text=Tu precio de venta − costo').isVisible(), 'zapallo: al tocarlo se despliega la cuenta');
   await page.click('button:has-text("Guardar partida")');
   await page.waitForSelector('text=← Historial');
   ok(page.url().endsWith('#z-historial-1') && (await texto()).includes('Fernández'), 'zapallo: partida guardada como 1');
