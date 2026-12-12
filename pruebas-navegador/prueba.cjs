@@ -246,6 +246,42 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   await page.waitForTimeout(200);
   const tc = await texto(); ok(tc.includes('35 litros'), 'calculadora transporte: 35 litros :: ' + (tc.match(/Litros:.{0,60}/)||[tc.slice(0,200)])[0]);
 
+  // --- Zapallo ---
+  await page.goto(URL + '#inicio');
+  await page.click('a.inicio-fila:has-text("Zapallo")');
+  await page.waitForSelector('text=Datos de la partida');
+  await page.getByLabel('Productor', { exact: true }).fill('Fernández');
+  await page.getByLabel('Precio que pide el productor').fill('350');
+  await page.waitForTimeout(200);
+  ok((await texto()).includes('$ 10.887,00'), 'zapallo: bolsa terminada $ 10.887 (ejemplo del dueño)');
+  ok((await page.getByLabel('Descarte').inputValue()) === '10', 'zapallo: el descarte viene con el de Configuración (10 %)');
+  await page.getByLabel('Descarte').fill('0');
+  await page.waitForTimeout(200);
+  ok((await texto()).includes('$ 10.152,00'), 'zapallo: sin descarte, la bolsa cuesta $ 10.152');
+  await page.getByLabel('Descarte').fill('10');
+  await page.waitForTimeout(200);
+  await page.getByLabel('Tu precio de venta').fill('13.000');
+  await page.waitForTimeout(200);
+  ok((await texto()).includes('$ 2.113,00') && (await texto()).includes('476'), 'zapallo: ganancia $ 2.113 por bolsa y 476 bolsas');
+  ok(!(await page.locator('text=Tu precio de venta − costo').isVisible()), 'zapallo: "Cómo se arma el costo" empieza cerrado');
+  await page.click('summary:has-text("Cómo se arma el costo")');
+  ok(await page.locator('text=Tu precio de venta − costo').isVisible(), 'zapallo: al tocarlo se despliega la cuenta');
+  await page.click('button:has-text("Guardar partida")');
+  await page.waitForSelector('text=← Historial');
+  ok(page.url().endsWith('#z-historial-1') && (await texto()).includes('Fernández'), 'zapallo: partida guardada como 1');
+  await page.goto(URL + '#z-historial');
+  await page.waitForSelector('text=1 partida');
+  ok(true, 'zapallo: historial lista la partida');
+  await page.goto(URL + '#z-configuracion');
+  await page.waitForSelector('text=Bolsa y descarte');
+  await page.getByLabel('Kg por bolsa').fill('25');
+  await page.click('button:has-text("Guardar")');
+  await page.waitForSelector('text=versión vigente: 2');
+  ok(true, 'zapallo: configuración guardada como versión 2');
+  await page.goto(URL + '#z-historial-1');
+  await page.waitForSelector('text=← Historial');
+  ok((await texto()).includes('$ 10.887,00'), 'zapallo: la partida vieja no cambia con la configuración nueva');
+
   // --- Celular y modo oscuro ---
   const cel = page;
   await cel.setViewportSize({ width: 390, height: 844 });
@@ -266,7 +302,7 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   await cel.screenshot({ path: OUT + '/09-estadisticas-oscuro.png', fullPage: true });
 
   // En el celular ningún campo puede tener letra de menos de 16: si no, el iPhone hace zoom al tocarlo.
-  for (const h of ['#nueva', '#configuracion', '#calculadora', '#t-nuevo', '#t-configuracion', '#t-calculadora']) {
+  for (const h of ['#nueva', '#configuracion', '#calculadora', '#t-nuevo', '#t-configuracion', '#t-calculadora', '#z-nueva', '#z-configuracion']) {
     await cel.goto(URL + h);
     await cel.waitForSelector('main input');
     const chicos = await cel.evaluate(() =>

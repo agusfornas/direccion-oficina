@@ -19,7 +19,7 @@ export interface Sentencia {
   run(): Promise<{ meta: { changes: number } }>;
 }
 
-export const COLECCIONES = ["partidas", "config", "tviajes", "tconfig"] as const;
+export const COLECCIONES = ["partidas", "config", "tviajes", "tconfig", "zpartidas", "zconfig"] as const;
 export type Coleccion = (typeof COLECCIONES)[number];
 type Doc = Record<string, unknown>;
 

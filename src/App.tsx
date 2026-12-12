@@ -4,6 +4,7 @@
 //   #inicio                          inicio (elegir Lavadero o Transporte)
 //   #nueva  #configuracion  #historial  #historial-12  #editar-12  #estadisticas  #calculadora   (Lavadero)
 //   #t-nuevo  #t-configuracion  #t-historial  #t-historial-7  #t-editar-7  #t-estadisticas  #t-calculadora   (Transporte)
+//   #z-nueva  #z-configuracion  #z-historial  #z-historial-3   (Zapallo)
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Entrada } from "./comun/Entrada";
 import { Personas } from "./comun/Personas";
@@ -19,6 +20,10 @@ import { ConfiguracionTransporte } from "./transporte/pantallas/ConfiguracionTra
 import { DetalleViaje } from "./transporte/pantallas/DetalleViaje";
 import { HistorialViajes } from "./transporte/pantallas/HistorialViajes";
 import { NuevoViaje } from "./transporte/pantallas/NuevoViaje";
+import { ConfiguracionZapallo } from "./zapallo/pantallas/ConfiguracionZapallo";
+import { DetallePartidaZapallo } from "./zapallo/pantallas/DetallePartidaZapallo";
+import { HistorialZapallo } from "./zapallo/pantallas/HistorialZapallo";
+import { NuevaPartidaZapallo } from "./zapallo/pantallas/NuevaPartidaZapallo";
 
 // Las estadísticas usan la librería de gráficos (pesada): se bajan recién al abrirlas.
 const Estadisticas = lazy(() => import("./lavadero/pantallas/Estadisticas").then((m) => ({ default: m.Estadisticas })));
@@ -41,6 +46,12 @@ const MENU_TRANSPORTE: [string, string][] = [
   ["#t-calculadora", "Calculadora"],
 ];
 
+const MENU_ZAPALLO: [string, string][] = [
+  ["#z-nueva", "Nueva partida"],
+  ["#z-configuracion", "Configuración"],
+  ["#z-historial", "Historial"],
+];
+
 const IconoLavadero = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M15.5 8.5c-1.8-1.8-4.3-1.3-5.8.2L3.3 19.4c-.5.8.5 1.8 1.3 1.3l10.7-6.4c1.5-1.5 2-4-.2-5.8z" />
@@ -53,6 +64,15 @@ const IconoTransporte = () => (
     <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" />
     <circle cx="7" cy="17.5" r="1.8" fill="#fff" />
     <circle cx="17" cy="17.5" r="1.8" fill="#fff" />
+  </svg>
+);
+
+const IconoZapallo = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 20v-9" />
+    <path d="M12 11c0-3-2.5-5-6-5 0 3 2.5 5 6 5z" />
+    <path d="M12 13c0-3 2.5-5 6-5 0 3-2.5 5-6 5z" />
+    <path d="M8 20h8" />
   </svg>
 );
 
@@ -92,6 +112,18 @@ function Inicio({ yo, alSalir }: { yo: string; alSalir: () => void }) {
             ›
           </span>
         </a>
+        <a href="#z-nueva" className="inicio-fila">
+          <span className="ic verde">
+            <IconoZapallo />
+          </span>
+          <span className="tx">
+            <span className="t">Zapallo</span>
+            <span className="d">Partidas, costos y ganancia</span>
+          </span>
+          <span className="ch" aria-hidden="true">
+            ›
+          </span>
+        </a>
       </div>
       <p className="inicio-pie">Tocá una sección para entrar.</p>
       <p className="quien-soy">
@@ -115,6 +147,15 @@ function pantallaPara(hash: string, yo: string, alSalir: () => void): { pantalla
   const ruta = hash.replace(/^#\/?/, "");
   if (ruta === "" || ruta === "inicio") return { pantalla: <Inicio yo={yo} alSalir={alSalir} />, seccion: "", menu: [], activo: "" };
   if (ruta === "personas") return { pantalla: <Personas yo={yo} />, seccion: "", menu: [], activo: "" };
+  if (ruta.startsWith("z-")) {
+    const [, que, num] = ruta.split("-");
+    const id = num ? Number(num) : undefined;
+    const base = { seccion: "Zapallo", menu: MENU_ZAPALLO, activo: `#z-${que}` };
+    if (que === "configuracion") return { ...base, pantalla: <ConfiguracionZapallo /> };
+    if (que === "historial" && id) return { ...base, pantalla: <DetallePartidaZapallo key={id} id={id} /> };
+    if (que === "historial") return { ...base, pantalla: <HistorialZapallo /> };
+    return { ...base, activo: "#z-nueva", pantalla: <NuevaPartidaZapallo key={hash} /> };
+  }
   if (ruta.startsWith("t-")) {
     const [, que, num] = ruta.split("-");
     const id = num ? Number(num) : undefined;

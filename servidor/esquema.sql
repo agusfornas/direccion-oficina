@@ -5,7 +5,7 @@
 -- con LA MISMA FORMA que tenía en la app vieja de claude.ai. Así la mudanza es copiar tal cual.
 
 CREATE TABLE IF NOT EXISTS documentos (
-  coleccion TEXT NOT NULL,          -- partidas, config, tviajes, tconfig
+  coleccion TEXT NOT NULL,          -- partidas, config, tviajes, tconfig, zpartidas, zconfig
   id        TEXT NOT NULL,          -- p12, v3…
   datos     TEXT NOT NULL,          -- el documento, en JSON
   rev       INTEGER NOT NULL DEFAULT 0,  -- sube 1 en cada cambio (para no pisar cambios ajenos)
