@@ -76,9 +76,10 @@ Lista viva. Se tacha cuando está hecho y probado.
   Colecciones nuevas zpartidas y zconfig.
 - [x] Bolsas del viaje = kg del viaje ÷ kg por bolsa (476), sin descontar el descarte: decisión del dueño (12/12/2026).
 - [x] Descarte también en Nueva partida: viene con el de Configuración y se cambia solo para esa partida (12/12/2026).
-- [x] Calculadora de Zapallo (12/12/2026): datos compartidos (tu precio de venta, descarte, tu ganancia % de la
-  venta, precio que pide) y dos herramientas: "Cuánto puedo pagar" (precio máximo por kg) y "Precio de venta"
-  (mínimo para guardar tu %). Ganancia nueva en Configuración (gananciaPct, opcional, 10 % por defecto).
+- [x] Calculadora de Zapallo (12/12/2026): datos compartidos (kg por bolsa, descarte, flete y kg del viaje; de
+  Configuración, editables para simular) y herramientas "Precio máximo al productor" (con tu precio de venta y tu
+  ganancia % de la venta) y "Simulador de descarte". Ganancia nueva en Configuración (gananciaPct, 10 % por defecto).
+- [ ] Simulador de descarte: falta que el dueño explique cómo funciona (precio solicitado y % de descarte).
 
 ## Para decidir (no se tocó para no cambiar resultados)
 - [x] Precio pedido opcional: vacío o 0 se puede guardar ("A negociar", sin recomendado) (26/11/2026).
