@@ -69,7 +69,7 @@ Lista viva. Se tacha cuando está hecho y probado.
   por bolsa), Historial y Configuración (kg por bolsa, % descarte, mano de obra, bolsa, flete y kg del viaje,
   carga, descarga, juntada). Calcula costo de la bolsa terminada, ganancia por bolsa, bolsas y ganancia del viaje.
   Colecciones nuevas zpartidas y zconfig.
-- [ ] Bolsas del viaje: hoy es kg del viaje ÷ kg por bolsa (476). ¿Hay que descontar el descarte (≈ 432)?
+- [x] Bolsas del viaje = kg del viaje ÷ kg por bolsa (476), sin descontar el descarte: decisión del dueño (12/12/2026).
 
 ## Para decidir (no se tocó para no cambiar resultados)
 - [x] Precio pedido opcional: vacío o 0 se puede guardar ("A negociar", sin recomendado) (26/11/2026).
