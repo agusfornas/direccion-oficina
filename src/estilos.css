@@ -35,6 +35,7 @@
   --shadow-lg: 0 8px 30px #0003;
   /* Inicio con estilo de lista (como los ajustes del teléfono) */
   --verde: #4e8551;
+  --verde-soft: #e3f1e4;
   --lista-bg: #fff;
   --lista-fila: #fff;
   --lista-sep: #e8e8e8;
@@ -78,6 +79,7 @@
     --shadow-sm: none;
     --shadow-lg: 0 8px 30px #000a;
     --verde: #5c9a60;
+    --verde-soft: #16281a;
     --lista-bg: #0a0a0a;
     --lista-fila: #111111;
     --lista-sep: #262626;
@@ -120,6 +122,7 @@
   --shadow-sm: none;
   --shadow-lg: 0 8px 30px #000a;
   --verde: #5c9a60;
+  --verde-soft: #16281a;
   --lista-bg: #0a0a0a;
   --lista-fila: #111111;
   --lista-sep: #262626;
@@ -1892,4 +1895,87 @@ strong {
 /* Zapallo: ícono verde en el inicio (12/12/2026) */
 .inicio-fila .ic.verde {
   background: var(--verde);
+}
+
+/* Calculadora de Lavadero: menú con datos compartidos y tres herramientas (12/12/2026) */
+.calc-datos {
+  background: var(--bg-soft);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.calc-datos-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.calc-datos-head h2 {
+  flex: 1;
+  margin: 0;
+}
+.calc-ic {
+  color: var(--blue);
+  flex: none;
+}
+.calc-compartidos {
+  background: var(--verde-soft);
+  color: var(--verde);
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.calc-datos-resumen {
+  margin: 10px 0 4px;
+  color: var(--ink-2);
+  font-size: 17px;
+}
+.calc-datos-nota {
+  margin: 0 0 12px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.btn.calc-editar {
+  width: 100%;
+  border-radius: 99px;
+  color: var(--ink-2);
+  background: transparent;
+}
+.calc-herramientas {
+  display: grid;
+  gap: 12px;
+}
+.calc-herramienta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.calc-herramienta:active {
+  background: var(--bg-soft);
+}
+.calc-herramienta .tx {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.calc-herramienta .t {
+  font-size: 18px;
+  font-weight: 600;
+}
+.calc-herramienta .d {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.calc-herramienta .ch {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 24px;
+}
+.inicio-cap.calc-cap {
+  margin-top: 24px;
 }
