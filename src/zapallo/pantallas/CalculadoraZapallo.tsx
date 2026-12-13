@@ -5,17 +5,17 @@
 // y se pueden cambiar solo para simular: Configuración y Nueva partida no cambian. Herramientas:
 //   #z-calculadora-venta       Precio de venta: con lo que le pagás al productor, a cuánto vender la bolsa
 //   #z-calculadora-maximo      Precio máximo al productor: partida normal (descarte habitual)
-//   #z-calculadora-evaluacion  Evaluación de partida: descarte real en kg; al productor se le pagan solo
-//                              los kg aprovechables
+// La "Evaluación de partida" (descarte real en kg) quedó en calculo.ts (evaluarPartida, con pruebas) pero
+// sin pantalla: el dueño la sacó el 13/12/2026 hasta tener claro cómo quiere que funcione.
 import { useEffect, useMemo, useState } from "react";
-import { IconoBilletera, IconoCalculadora, IconoDatos, IconoDescarte } from "../../comun/IconosCalculadora";
+import { IconoBilletera, IconoCalculadora, IconoDatos } from "../../comun/IconosCalculadora";
 import { leerEscrito, numeroFijo, numeroOCero, plata, type Decimal } from "../../comun/numeros";
 import { Campo, Cargando, mensajeDe, Numero, useHash } from "../../comun/ui";
-import { calcularZapallo, cuantoPuedoPagar, evaluarPartida, gananciaDe, precioVentaMinimo } from "../calculo";
+import { calcularZapallo, cuantoPuedoPagar, gananciaDe, precioVentaMinimo } from "../calculo";
 import * as datos from "../datos";
 import type { ConfigZapallo } from "../tipos";
 
-const HERRAMIENTAS = { venta: "Precio de venta", maximo: "Precio máximo al productor", evaluacion: "Evaluación de partida" } as const;
+const HERRAMIENTAS = { venta: "Precio de venta", maximo: "Precio máximo al productor" } as const;
 type Sub = keyof typeof HERRAMIENTAS;
 
 export function CalculadoraZapallo() {
@@ -34,10 +34,6 @@ export function CalculadoraZapallo() {
   // acá queda solo acá (null = la de Datos)
   const [ventaMax, setVentaMax] = useState("");
   const [ganMax, setGanMax] = useState<string | null>(null);
-  // Evaluación de partida
-  const [pide, setPide] = useState("");
-  const [descKg, setDescKg] = useState("");
-  const [ventaEval, setVentaEval] = useState("");
   const hash = useHash();
   const resto = hash.replace(/^#\/?z-calculadora-?/, "");
   const sub: Sub | "" = resto in HERRAMIENTAS ? (resto as Sub) : "";
@@ -68,25 +64,13 @@ export function CalculadoraZapallo() {
   const minimo = useMemo(() => (cfg ? precioVentaMinimo(cfg, pagado, descUsado, ganUsada) : null), [cfg, pagado, descUsado, ganUsada]);
   const ganMaxUsada = ganMax ?? ganUsada;
   const maximo = useMemo(() => (cfg ? cuantoPuedoPagar(cfg, ventaMax, descUsado, ganMaxUsada, "") : null), [cfg, ventaMax, descUsado, ganMaxUsada]);
-  const evaluacion = useMemo(() => (cfg ? evaluarPartida(cfg, pide, descKg, ventaEval, ganUsada) : null), [cfg, pide, descKg, ventaEval, ganUsada]);
   if (!config || !cfg) return <Cargando error={error} />;
 
   const $ = (v: Decimal | string | number, dec = 2) => plata(v.toString(), dec);
   const num = (t: string, dec = 1) => numeroFijo(leerEscrito(t)?.toString() ?? "0", dec).replace(/,0+$/, "");
-  const ent = (v: Decimal) => numeroFijo(v.toString(), 0);
   const pct = (v: Decimal) => `${numeroFijo(v.toString(), 1).replace(/,0$/, "")} %`;
   const resumen =
     `${num(kgUsado)} kg por bolsa · ${num(descUsado)} % descarte · ` + `Ganancia ${num(ganUsada)} % · Flete ${plata(cfg.precioFlete, 0)}`;
-  const descKgNum = leerEscrito(descKg);
-  const ingresadosNum = leerEscrito(kgViajeUsado);
-  const errorDescKg =
-    descKg.trim() === ""
-      ? undefined
-      : descKgNum === null || descKgNum.lt(0)
-        ? "Kilos inválidos."
-        : ingresadosNum && descKgNum.gt(ingresadosNum)
-          ? `No puede ser más que los ${num(kgViajeUsado, 0)} kg ingresados.`
-          : undefined;
   const campos = (
     <div className="grid g2 mt">
       <Campo label="Kg por bolsa">{(id) => <Numero id={id} value={kgUsado} onChange={setKgBolsa} suf="kg" />}</Campo>
@@ -144,13 +128,10 @@ export function CalculadoraZapallo() {
         <div className="calc-herramientas">
           {herramienta("#z-calculadora-venta", <IconoCalculadora />, HERRAMIENTAS.venta, "A cuánto vender la bolsa según lo que pagás.")}
           {herramienta("#z-calculadora-maximo", <IconoBilletera />, HERRAMIENTAS.maximo, "Cuánto podés pagar en una partida normal.")}
-          {herramienta("#z-calculadora-evaluacion", <IconoDescarte />, HERRAMIENTAS.evaluacion, "Cuánto vale una partida con mucho descarte.")}
         </div>
       </>
     );
 
-  const ev = evaluacion;
-  const ep = ev?.precio ?? null;
   return (
     <>
       <div className="page-head">
@@ -264,118 +245,6 @@ export function CalculadoraZapallo() {
         </>
       )}
 
-      {sub === "evaluacion" && (
-        <>
-          <div className="card">
-            <div className="grid g2">
-              <Campo label="Precio solicitado" ayuda="Opcional. Por kg aprovechable.">
-                {(id) => <Numero id={id} value={pide} onChange={setPide} pre="$" suf="/kg" placeholder="0" />}
-              </Campo>
-              <Campo label="Kilos de descarte" ayuda={`De ${num(kgViajeUsado, 0)} kg ingresados.`} error={errorDescKg}>
-                {(id) => <Numero id={id} value={descKg} onChange={setDescKg} suf="kg" placeholder="0" invalido={!!errorDescKg} />}
-              </Campo>
-              <Campo label="Precio de venta por bolsa" ayuda="Para calcular el precio máximo.">
-                {(id) => <Numero id={id} value={ventaEval} onChange={setVentaEval} pre="$" suf="/bolsa" placeholder="0" />}
-              </Campo>
-            </div>
-          </div>
-          {!ev ? (
-            !errorDescKg && <div className="aviso info">Cargá los kilos de descarte.</div>
-          ) : (
-            <>
-              <div className="card">
-                {ep && (
-                  <>
-                    <div className="calc-head">
-                      <h2>Precio máximo al productor</h2>
-                      <span className="sub">{`Por kg aprovechable, conservando tu ${num(ganUsada)} % de ganancia`}</span>
-                    </div>
-                    <div className="calc-grande">
-                      {$(ep.maximoKg.gt(0) ? ep.maximoKg : 0)} <small>/ kg</small>
-                    </div>
-                    {!ep.maximoKg.gt(0) ? (
-                      <p className="calc-no mt-s">Con este rendimiento la partida no cubre los costos.</p>
-                    ) : ep.diferencia && ep.diferencia.gt(0) ? (
-                      <p className="calc-no mt-s">{`Pide ${$(ev.pide!)}: hay que descontarle ${$(ep.diferencia)} por kg.`}</p>
-                    ) : ep.diferencia ? (
-                      <p className="calc-si mt-s">{`Podés pagar los ${$(ev.pide!)} que pide (sobran ${$(ep.diferencia.neg())} por kg).`}</p>
-                    ) : null}
-                    <p className="calc-nota2">
-                      {ep.gananciaConPide && ev.pagoProductor
-                        ? `Pagando ${$(ev.pide!)}: ${ep.gananciaConPide.gte(0) ? "ganás" : "perdés"} ${$(ep.gananciaConPide.abs(), 0)} por bolsa (${pct(ep.gananciaPctConPide!)} de la venta), ${$(ep.gananciaPartidaConPide!.abs(), 0)} en la partida. Al productor: ${$(ev.pagoProductor, 0)} por ${ent(ev.aprovechables)} kg.`
-                        : ep.maximoKg.gt(0)
-                          ? `Pagando el máximo ganás tu ${num(ganUsada)} %: ${$(ep.ganancia, 0)} por bolsa, ${$(ep.gananciaPartida, 0)} en la partida.`
-                          : ""}
-                    </p>
-                  </>
-                )}
-                <div className={ep ? "kpis mt" : "kpis"}>
-                  <div className="kpi">
-                    <div className="t">Descarte real</div>
-                    <div className="v">{pct(ev.descartePct)}</div>
-                  </div>
-                  <div className="kpi">
-                    <div className="t">Kg aprovechables</div>
-                    <div className="v">{ent(ev.aprovechables)}</div>
-                  </div>
-                  <div className="kpi">
-                    <div className="t">Bolsas completas</div>
-                    <div className="v">{ent(ev.bolsas)}</div>
-                  </div>
-                  <div className="kpi">
-                    <div className="t">Precio solicitado</div>
-                    <div className="v">{ev.pide ? $(ev.pide) : "—"}</div>
-                  </div>
-                </div>
-              </div>
-              {!ep && <div className="aviso info">Cargá el precio de venta por bolsa para calcular el precio máximo.</div>}
-              {ep && (
-                <div className="card">
-                  <details>
-                    <summary>Cómo se calcula</summary>
-                    <div className="resumen-cuerpo calc-como">
-                      <p>
-                        <b>1. Rendimiento</b>
-                      </p>
-                      <ul>
-                        <li>{`${ent(ev.ingresados)} kg ingresados − ${ent(ev.descartados)} kg de descarte = ${ent(ev.aprovechables)} kg aprovechables`}</li>
-                        <li>{`${ent(ev.aprovechables)} kg ÷ ${num(kgUsado, 2)} kg = ${ent(ev.bolsas)} bolsas completas`}</li>
-                        <li>{`Cada bolsa usa ${numeroFijo(ep.kgIngresadosBolsa.toString(), 2)} kg de los ingresados (${num(kgUsado, 2)} × ${ent(ev.ingresados)} ÷ ${ent(ev.aprovechables)})`}</li>
-                      </ul>
-                      <p>
-                        <b>2. Gastos por bolsa</b>
-                      </p>
-                      <ul>
-                        <li>{`Mano de obra: ${$(ep.manoObra)}`}</li>
-                        <li>{`Bolsa: ${$(ep.costoBolsa)}`}</li>
-                        <li>{`Flete: ${$(cfg.precioFlete, 0)} ÷ ${ent(ev.ingresados)} kg × ${numeroFijo(ep.kgIngresadosBolsa.toString(), 2)} kg = ${$(ep.flete)}`}</li>
-                        <li>{`Carga: ${$(cfg.cargaKg)} × ${num(kgUsado, 2)} kg = ${$(ep.carga)}`}</li>
-                        <li>{`Descarga: ${$(cfg.descargaKg)} × ${num(kgUsado, 2)} kg = ${$(ep.descarga)}`}</li>
-                        <li>{`Juntada: ${$(cfg.juntadaKg)} × ${num(kgUsado, 2)} kg = ${$(ep.juntada)}`}</li>
-                        <li>
-                          <b>{`Total: ${$(ep.gastos)}`}</b>
-                        </li>
-                      </ul>
-                      <p>
-                        <b>3. Precio máximo por kg aprovechable</b>
-                      </p>
-                      <ul>
-                        <li>{`Tu ganancia: ${num(ganUsada)} % de ${$(ep.venta, 0)} = ${$(ep.ganancia)}`}</li>
-                        <li>{`${$(ep.venta, 0)} − ${$(ep.gastos)} − ${$(ep.ganancia)} = ${$(ep.queda)} para el zapallo de la bolsa`}</li>
-                        <li>
-                          {`${$(ep.queda)} ÷ ${num(kgUsado, 2)} kg = `}
-                          <b>{`${$(ep.maximoKg)} por kg`}</b>
-                        </li>
-                        <li>Al productor se le pagan solo los kg aprovechables.</li>
-                      </ul>
-                    </div>
-                  </details>
-                </div>
-              )}
-            </>
-          )}
-        </>
-      )}
     </>
   );
 }

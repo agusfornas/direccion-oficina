@@ -83,16 +83,14 @@ Lista viva. Se tacha cuando está hecho y probado.
 - [x] Calculadora de Zapallo (12/12/2026): datos compartidos (kg por bolsa, descarte, flete y kg del viaje; de
   Configuración, editables para simular) y herramientas "Precio máximo al productor" (con tu precio de venta y tu
   ganancia % de la venta) y "Evaluación de partida" (antes "Simulador de descarte"). Ganancia nueva en Configuración (gananciaPct, 10 % por defecto).
-- [x] Calculadora de Zapallo con tres herramientas (13/12/2026, pedido del dueño):
-  · Precio de venta (nueva): con lo que le pagás al productor, costo de la bolsa y venta mínima (fórmula existente
+- [x] Calculadora de Zapallo (13/12/2026): Precio de venta (nueva) y Precio máximo al productor.
+  · Precio de venta: con lo que le pagás al productor, costo de la bolsa y venta mínima (fórmula existente
     precioVentaMinimo: costo ÷ (1 − % ganancia)). 350 → costo $ 10.887, venta mínima $ 12.096,67.
-  · Precio máximo al productor: sin cambios de cuenta (partida normal). "Tu ganancia" pasó a Datos de la cuenta.
-  · Evaluación de partida (nueva): precio solicitado (opcional) + kg de descarte reales. Al productor solo los kg
-    aprovechables; costos por bolsa de 21 kg como la cuenta normal; el flete por bolsa usa los kg ingresados que
-    lleva cada bolsa (21 × ingresados ÷ aprovechables). 40 % → $ 410,38/kg; 60 % → $ 393,71; 10 % → $ 421,49.
+  · Precio máximo: misma cuenta de siempre; su propio precio de venta; la ganancia arranca con la del panel.
   · Datos de la cuenta: kg por bolsa, descarte habitual, tu ganancia, flete y kg del viaje (de Configuración).
-    El precio de venta por bolsa NO está en el panel (cada partida se vende distinto): Precio máximo y Evaluación
-    tienen cada una su campo. La ganancia de Precio máximo arranca con la del panel y si la cambiás queda solo ahí.
+- [ ] Evaluación de partida (descarte extraordinario): el dueño la sacó de la pantalla el 13/12/2026 hasta tener
+  claro cómo funciona. La cuenta quedó en calculo.ts (evaluarPartida, con pruebas de 10/40/60 %) por si se retoma:
+  al productor solo kg aprovechables, costos por bolsa de 21 kg, flete por kg ingresados de cada bolsa.
 
 ## Para decidir (no se tocó para no cambiar resultados)
 - [x] Precio pedido opcional: vacío o 0 se puede guardar ("A negociar", sin recomendado) (26/11/2026).
