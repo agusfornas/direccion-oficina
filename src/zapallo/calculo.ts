@@ -89,7 +89,17 @@ export function cuantoPuedoPagar(c: ConfigZapallo, ventaTexto: string, descarteT
   const d = leerEscrito(descarteTexto);
   const g = leerEscrito(gananciaTexto);
   if (venta === null || venta.lte(0) || d === null || d.lt(0) || g === null || g.lt(0) || g.gte(100)) return null;
-  const base = calcularZapallo({ productor: "", fecha: "", precioPide: "0", precioVenta: "", descartePct: d.toString(), notas: "" }, c);
+  const base = calcularZapallo(
+    {
+      productor: "",
+      fecha: "",
+      precioPide: "0",
+      precioVenta: "",
+      descartePct: d.toString(),
+      notas: "",
+    },
+    c,
+  );
   const kg = numeroOCero(base.kgBolsa);
   if (!kg.gt(0)) return null;
   const kgPagados = kg.times(new Decimal(1).plus(d.div(100)));
@@ -113,7 +123,12 @@ export function cuantoPuedoPagar(c: ConfigZapallo, ventaTexto: string, descarteT
     alcanza: hayPide ? pide.lte(maximoKg.plus(1e-6)) : null,
     sobraKg: hayPide ? maximoKg.minus(pide) : null,
     sobraBolsa: hayPide ? maximoKg.minus(pide).times(kgPagados) : null,
-    ventaNecesaria: hayPide ? pide.times(kgPagados).plus(gastos).div(new Decimal(1).minus(g.div(100))) : null,
+    ventaNecesaria: hayPide
+      ? pide
+          .times(kgPagados)
+          .plus(gastos)
+          .div(new Decimal(1).minus(g.div(100)))
+      : null,
   };
 }
 
@@ -123,53 +138,84 @@ export function precioVentaMinimo(c: ConfigZapallo, pideTexto: string, descarteT
   const d = leerEscrito(descarteTexto);
   const g = leerEscrito(gananciaTexto);
   if (pide === null || pide.lte(0) || d === null || d.lt(0) || g === null || g.lt(0) || g.gte(100)) return null;
-  const r = calcularZapallo({ productor: "", fecha: "", precioPide: pide.toString(), precioVenta: "", descartePct: d.toString(), notas: "" }, c);
+  const r = calcularZapallo(
+    {
+      productor: "",
+      fecha: "",
+      precioPide: pide.toString(),
+      precioVenta: "",
+      descartePct: d.toString(),
+      notas: "",
+    },
+    c,
+  );
   const costo = numeroOCero(r.costoTotal);
   const minimo = costo.div(new Decimal(1).minus(g.div(100)));
   return { r, costo, gananciaPct: g, minimo, ganancia: minimo.minus(costo) };
 }
 
 // ---------------------------------------------------------------------------------------
-// Evaluación de partida (12/12/2026): una partida con más descarte que el normal te cuesta más,
-// porque pagás kilos que después tirás. El precio recomendado es el que, con el descarte de esta
-// partida, te deja la bolsa al mismo costo que con el descarte normal (el de la cuenta):
+// Evaluación de partida (13/12/2026): para partidas con descarte muy alto. Se mira la partida
+// entera (los kg que ingresan en el viaje), no una bolsa:
 //
-//   precio recomendado = precio que pide × (1 + descarte normal) ÷ (1 + descarte de la partida)
-//                        (350 × 1,10 ÷ 1,20 = 320,83)
-//   Si la partida tiene igual o menos descarte que el normal, el recomendado es lo que pide.
-//   impacto por bolsa  = costo de la bolsa con este descarte − costo con el normal  (11.622 − 10.887 = 735)
-//   impacto del viaje  = impacto por bolsa × bolsas del viaje                        (735 × 476 = 349.860)
+//   descarte real      = kg descartados ÷ kg ingresados                      (6.000 ÷ 10.000 = 60 %)
+//   kg aprovechables   = kg ingresados − kg descartados                      (10.000 − 6.000 = 4.000)
+//   bolsas             = kg aprovechables ÷ kg por bolsa, enteras hacia abajo (4.000 ÷ 21 = 190)
+//   ingresos           = bolsas × precio de venta por bolsa                  (190 × 13.000 = 2.470.000)
+//   gastos             = (mano de obra + bolsa) × bolsas + flete del viaje
+//                        + (carga + descarga + juntada) × kg INGRESADOS       (el descarte también se carga y se junta)
+//   tu ganancia        = ingresos × % ganancia                               (como Precio máximo: % de la venta)
+//   queda para pagar   = ingresos − gastos − tu ganancia
+//   precio máximo/kg   = queda ÷ kg ingresados                               (al productor se le pagan todos los kg)
+// Si cambiás una fórmula: agregá una prueba en calculo.test.ts.
 
-/** Textos tal como los escribe la persona. Devuelve null si falta algún dato. */
-export function evaluarPartida(c: ConfigZapallo, pideTexto: string, descarteTexto: string, normalTexto: string) {
+/** Textos tal como los escribe la persona. Devuelve null si falta algún dato o no tiene sentido. */
+export function evaluarPartida(c: ConfigZapallo, pideTexto: string, descarteKgTexto: string, ventaTexto: string, gananciaTexto: string) {
+  const n = numeroOCero;
+  const ingresados = n(c.kgViaje);
+  const kgBolsa = n(c.kgBolsa);
+  const descartados = leerEscrito(descarteKgTexto);
+  const venta = leerEscrito(ventaTexto);
+  const g = leerEscrito(gananciaTexto);
+  if (!ingresados.gt(0) || !kgBolsa.gt(0) || descartados === null || descartados.lt(0) || descartados.gt(ingresados)) return null;
+  if (venta === null || venta.lte(0) || g === null || g.lt(0) || g.gte(100)) return null;
+  const aprovechables = ingresados.minus(descartados);
+  const bolsas = aprovechables.div(kgBolsa).floor();
+  const ingresos = bolsas.times(venta);
+  const manoObra = n(c.manoObra).times(bolsas);
+  const costoBolsas = n(c.costoBolsa).times(bolsas);
+  const flete = n(c.precioFlete);
+  const carga = n(c.cargaKg).times(ingresados);
+  const descarga = n(c.descargaKg).times(ingresados);
+  const juntada = n(c.juntadaKg).times(ingresados);
+  const gastos = manoObra.plus(costoBolsas).plus(flete).plus(carga).plus(descarga).plus(juntada);
+  const ganancia = ingresos.times(g).div(100);
+  const queda = ingresos.minus(gastos).minus(ganancia);
+  const maximoKg = queda.div(ingresados);
   const pide = leerEscrito(pideTexto);
-  const d = leerEscrito(descarteTexto);
-  const dn = leerEscrito(normalTexto);
-  if (pide === null || pide.lte(0) || d === null || d.lt(0) || dn === null || dn.lt(0)) return null;
-  const cuenta = (desc: Decimal) =>
-    calcularZapallo({ productor: "", fecha: "", precioPide: pide.toString(), precioVenta: "", descartePct: desc.toString(), notas: "" }, c);
-  const normal = cuenta(dn);
-  const partida = cuenta(d);
-  const costoNormal = numeroOCero(normal.costoTotal);
-  const costoPartida = numeroOCero(partida.costoTotal);
-  const impactoBolsa = costoPartida.minus(costoNormal);
-  const bolsas = numeroOCero(partida.bolsas);
-  const baja = d.gt(dn);
-  const recomendado = baja ? pide.times(dn.div(100).plus(1)).div(d.div(100).plus(1)) : pide;
+  const hayPide = pide !== null && pide.gt(0);
   return {
-    pide,
-    descartePct: d,
-    normalPct: dn,
-    kgBolsa: numeroOCero(partida.kgBolsa),
-    normal,
-    partida,
-    costoNormal,
-    costoPartida,
-    impactoBolsa,
+    ingresados,
+    descartados,
+    descartePct: descartados.div(ingresados).times(100),
+    aprovechables,
+    kgBolsa,
     bolsas,
-    impactoViaje: impactoBolsa.times(bolsas),
-    baja,
-    recomendado,
-    rebajaKg: pide.minus(recomendado),
+    venta,
+    ingresos,
+    manoObra,
+    costoBolsas,
+    flete,
+    carga,
+    descarga,
+    juntada,
+    gastos,
+    gananciaPct: g,
+    ganancia,
+    queda,
+    maximoKg,
+    pide: hayPide ? pide : null,
+    /** pide − máximo: positivo = cuánto debería bajar por kg. */
+    diferencia: hayPide ? pide.minus(maximoKg) : null,
   };
 }

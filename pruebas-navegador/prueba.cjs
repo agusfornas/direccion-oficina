@@ -309,8 +309,11 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   await page.waitForSelector('text=Datos de la cuenta');
   ok((await texto()).includes('21 kg por bolsa · 10 % descarte · Flete $ 200.000') && (await page.locator('.calc-herramienta').count()) === 2,
     'zapallo calculadora: datos de Configuración y 2 herramientas');
+  await page.click('button:has-text("Editar datos")');
+  await page.getByLabel('Precio de venta por bolsa').fill('13.000');
+  await page.click('button:has-text("Listo")');
+  ok((await texto()).includes('Venta $ 13.000 por bolsa'), 'zapallo calculadora: el precio de venta queda en Datos de la cuenta');
   await page.click('a.calc-herramienta:has-text("Precio máximo al productor")');
-  await page.getByLabel('Tu precio de venta').fill('13.000');
   await page.waitForSelector('text=Precio máximo por kg');
   await page.waitForTimeout(200);
   ok((await texto()).includes('$ 385,19'), 'zapallo calculadora: vendiendo a $ 13.000 podés pagar hasta $ 385,19 el kg');
@@ -323,11 +326,15 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   await page.waitForTimeout(200);
   ok((await texto()).includes('$ 423,71'), 'zapallo calculadora: sin descarte, hasta $ 423,71 el kg (8.898 ÷ 21)');
   await page.goto(URL + '#z-calculadora-evaluacion');
-  await page.waitForSelector('text=Cargá el precio solicitado');
+  await page.waitForSelector('text=Cargá los kilos de descarte');
   await page.getByLabel('Precio solicitado').fill('350');
-  await page.getByLabel('Descarte de la partida').fill('20');
+  await page.getByLabel('Kilos de descarte').fill('6.000');
   await page.waitForTimeout(200);
-  ok((await texto()).includes('$ 291,67'), 'zapallo evaluación: pide 350 con 20 % de descarte (normal 0 % en esta prueba) → recomendado $ 291,67');
+  ok((await texto()).includes('$ 131,80') && (await texto()).includes('debería bajar $ 218,20'),
+    'zapallo evaluación: 6.000 kg de descarte (60 %) → máximo $ 131,80, debería bajar $ 218,20');
+  await page.getByLabel('Kilos de descarte').fill('12000');
+  await page.waitForSelector('text=No puede ser más que los 10.000 kg ingresados');
+  ok(true, 'zapallo evaluación: no deja descartar más de lo ingresado');
 
   await page.goto(URL + '#z-configuracion');
   await page.waitForSelector('text=Bolsa y descarte');
