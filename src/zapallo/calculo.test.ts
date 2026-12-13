@@ -162,51 +162,68 @@ describe("Zapallo: calculadora, precio de venta mínimo (12/12/2026)", () => {
 });
 
 describe("Zapallo: evaluación de partida (13/12/2026)", () => {
-  // Venta $ 13.000 la bolsa de 21 kg, ganancia 10 % de la venta, 10.000 kg ingresados.
-  const ev = (pide: string, descKg: string) => evaluarPartida(CONFIG_INICIAL_ZAPALLO, pide, descKg, "13000", "10");
-  it("escenario normal: 1.000 kg de descarte (10 %)", () => {
-    const e = ev("350", "1000")!;
+  // Venta $ 13.000 la bolsa de 21 kg, ganancia 10 % de la venta, 10.000 kg ingresados, flete $ 200.000.
+  const ev = (pide: string, descKg: string) => evaluarPartida(CONFIG_INICIAL_ZAPALLO, pide, descKg, "13000", "10")!;
+  const dos = (d: Decimal) => d.toDecimalPlaces(2).toString();
+  it("partida normal: 1.000 kg de descarte (10 %)", () => {
+    const e = ev("350", "1000");
     expect(e.descartePct.toString()).toBe("10");
     expect(e.aprovechables.toString()).toBe("9000");
     expect(e.bolsas.toString()).toBe("428"); // 9.000 ÷ 21 = 428,57
-    expect(e.ingresos.toString()).toBe("5564000");
-    expect(e.manoObra.toString()).toBe("256800"); // 600 × 428
-    expect(e.costoBolsas.toString()).toBe("385200"); // 900 × 428
-    expect(e.flete.toString()).toBe("200000");
-    expect(e.carga.toString()).toBe("110000"); // 11 × 10.000 ingresados
-    expect(e.descarga.toString()).toBe("110000");
-    expect(e.juntada.toString()).toBe("200000"); // 20 × 10.000
-    expect(e.gastos.toString()).toBe("1262000");
-    expect(e.ganancia.toString()).toBe("556400");
-    expect(e.queda.toString()).toBe("3745600");
-    expect(e.maximoKg.toString()).toBe("374.56");
-    expect(e.diferencia!.toString()).toBe("-24.56"); // alcanza: sobran $ 24,56 por kg
+    const p = e.precio!;
+    expect(dos(p.flete)).toBe("466.67"); // 20 × 21 × 10.000 ÷ 9.000
+    expect(p.carga.toString()).toBe("231"); // 11 × 21, como la cuenta normal
+    expect(p.descarga.toString()).toBe("231");
+    expect(p.juntada.toString()).toBe("420"); // 20 × 21
+    expect(dos(p.gastos)).toBe("2848.67"); // 600 + 900 + 466,67 + 231 + 231 + 420
+    expect(p.ganancia.toString()).toBe("1300");
+    expect(dos(p.maximoKg)).toBe("421.49"); // (13.000 − 2.848,67 − 1.300) ÷ 21
   });
-  it("escenario de descarte alto: 6.000 kg (60 %) → menos bolsas y precio máximo mucho menor", () => {
-    const e = ev("350", "6000")!;
+  it("descarte elevado: 4.000 kg (40 %), al productor se le pagan solo los 6.000 kg aprovechables", () => {
+    const e = ev("350", "4000");
+    expect(e.descartePct.toString()).toBe("40");
+    expect(e.aprovechables.toString()).toBe("6000");
+    expect(e.bolsas.toString()).toBe("285"); // 6.000 ÷ 21 = 285,71
+    expect(e.pagoProductor!.toString()).toBe("2100000"); // 6.000 × 350, nunca sobre los 10.000
+    const p = e.precio!;
+    expect(p.kgIngresadosBolsa.toString()).toBe("35");
+    expect(p.flete.toString()).toBe("700");
+    expect(p.gastos.toString()).toBe("3082");
+    expect(dos(p.maximoKg)).toBe("410.38"); // (13.000 − 3.082 − 1.300) ÷ 21
+    expect(dos(p.diferencia!)).toBe("-60.38"); // alcanza
+    expect(p.costoConPide!.toString()).toBe("10432"); // 350 × 21 + 3.082
+    expect(p.gananciaConPide!.toString()).toBe("2568");
+    expect(p.gananciaPartidaConPide!.toString()).toBe("731880"); // 2.568 × 285
+  });
+  it("descarte extremo: 6.000 kg (60 %)", () => {
+    const e = ev("", "6000");
     expect(e.descartePct.toString()).toBe("60");
     expect(e.aprovechables.toString()).toBe("4000");
-    expect(e.bolsas.toString()).toBe("190"); // 4.000 ÷ 21 = 190,47
-    expect(e.ingresos.toString()).toBe("2470000");
-    expect(e.gastos.toString()).toBe("905000"); // 1.500 × 190 + 200.000 + 42 × 10.000
-    expect(e.ganancia.toString()).toBe("247000");
-    expect(e.queda.toString()).toBe("1318000");
-    expect(e.maximoKg.toString()).toBe("131.8");
-    expect(e.diferencia!.toString()).toBe("218.2"); // debería bajar $ 218,20 por kg
-    expect(e.maximoKg.lt(ev("350", "1000")!.maximoKg)).toBe(true);
+    expect(e.bolsas.toString()).toBe("190");
+    expect(e.pide).toBeNull();
+    const p = e.precio!;
+    expect(p.flete.toString()).toBe("1050");
+    expect(p.gastos.toString()).toBe("3432");
+    expect(dos(p.maximoKg)).toBe("393.71"); // (13.000 − 3.432 − 1.300) ÷ 21
+    expect(p.diferencia).toBeNull();
   });
-  it("carga, descarga, juntada y flete no bajan con el descarte (se pagan sobre los kg ingresados)", () => {
-    const a = ev("350", "1000")!;
-    const b = ev("350", "6000")!;
-    expect(b.carga.toString()).toBe(a.carga.toString());
-    expect(b.juntada.toString()).toBe(a.juntada.toString());
-    expect(b.flete.toString()).toBe(a.flete.toString());
+  it("el precio máximo baja cuando empeora el rendimiento, y pagando el máximo queda justo el 10 %", () => {
+    const [a, b, c] = ["1000", "4000", "6000"].map((d) => ev("", d).precio!.maximoKg);
+    expect(a.gt(b) && b.gt(c)).toBe(true);
+    const p = ev("", "4000").precio!;
+    const costo = p.maximoKg.times(21).plus(p.gastos);
+    expect(dos(new Decimal(13000).minus(costo).div(13000).times(100))).toBe("10");
   });
-  it("sin precio solicitado igual da el máximo; descarte negativo o mayor a lo ingresado no calcula", () => {
-    expect(ev("", "1000")!.diferencia).toBeNull();
-    expect(ev("350", "-1")).toBeNull();
-    expect(ev("350", "10001")).toBeNull();
-    expect(ev("350", "")).toBeNull();
-    expect(evaluarPartida(CONFIG_INICIAL_ZAPALLO, "350", "1000", "", "10")).toBeNull(); // sin precio de venta
+  it("si piden más que el máximo, la diferencia es lo que hay que descontarle", () => {
+    const e = evaluarPartida(CONFIG_INICIAL_ZAPALLO, "450", "4000", "13000", "10")!;
+    expect(dos(e.precio!.diferencia!)).toBe("39.62"); // 450 − 410,38
+  });
+  it("sin precio de venta igual informa el rendimiento; descarte inválido no calcula", () => {
+    const e = evaluarPartida(CONFIG_INICIAL_ZAPALLO, "350", "4000", "", "10")!;
+    expect(e.bolsas.toString()).toBe("285");
+    expect(e.precio).toBeNull();
+    expect(evaluarPartida(CONFIG_INICIAL_ZAPALLO, "350", "-1", "13000", "10")).toBeNull();
+    expect(evaluarPartida(CONFIG_INICIAL_ZAPALLO, "350", "10001", "13000", "10")).toBeNull();
+    expect(evaluarPartida(CONFIG_INICIAL_ZAPALLO, "350", "", "13000", "10")).toBeNull();
   });
 });

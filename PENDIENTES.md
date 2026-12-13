@@ -83,12 +83,14 @@ Lista viva. Se tacha cuando está hecho y probado.
 - [x] Calculadora de Zapallo (12/12/2026): datos compartidos (kg por bolsa, descarte, flete y kg del viaje; de
   Configuración, editables para simular) y herramientas "Precio máximo al productor" (con tu precio de venta y tu
   ganancia % de la venta) y "Evaluación de partida" (antes "Simulador de descarte"). Ganancia nueva en Configuración (gananciaPct, 10 % por defecto).
-- [x] Evaluación de partida (13/12/2026, pedido del dueño; antes "Simulador de descarte"): se cargan precio solicitado y
-  kg de descarte reales; mira la partida entera (kg del viaje = kg ingresados): bolsas enteras con lo aprovechable × precio
-  de venta, menos mano de obra y bolsas por bolsa, flete del viaje y carga/descarga/juntada sobre los kg INGRESADOS, menos
-  tu % de la venta, ÷ kg ingresados = precio máximo por kg. Ej.: 10.000 kg, 60 % → $ 131,80; 10 % → $ 374,56 (venta $ 13.000).
-- [x] Precio de venta por bolsa en "Datos de la cuenta" de la Calculadora de Zapallo (lo usan las dos herramientas).
-  No está en Configuración: arranca vacío. Si el dueño quiere que se recuerde, agregarlo como campo opcional.
+- [x] Calculadora de Zapallo con tres herramientas (13/12/2026, pedido del dueño):
+  · Precio de venta (nueva): con lo que le pagás al productor, costo de la bolsa y venta mínima (fórmula existente
+    precioVentaMinimo: costo ÷ (1 − % ganancia)). 350 → costo $ 10.887, venta mínima $ 12.096,67.
+  · Precio máximo al productor: sin cambios de cuenta (partida normal). "Tu ganancia" pasó a Datos de la cuenta.
+  · Evaluación de partida (nueva): precio solicitado (opcional) + kg de descarte reales. Al productor solo los kg
+    aprovechables; costos por bolsa de 21 kg como la cuenta normal; el flete por bolsa usa los kg ingresados que
+    lleva cada bolsa (21 × ingresados ÷ aprovechables). 40 % → $ 410,38/kg; 60 % → $ 393,71; 10 % → $ 421,49.
+  · Datos de la cuenta: precio de venta por bolsa (no está en Configuración: arranca vacío) y tu ganancia.
 
 ## Para decidir (no se tocó para no cambiar resultados)
 - [x] Precio pedido opcional: vacío o 0 se puede guardar ("A negociar", sin recomendado) (26/11/2026).

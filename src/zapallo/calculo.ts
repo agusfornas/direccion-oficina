@@ -155,67 +155,84 @@ export function precioVentaMinimo(c: ConfigZapallo, pideTexto: string, descarteT
 }
 
 // ---------------------------------------------------------------------------------------
-// Evaluación de partida (13/12/2026): para partidas con descarte muy alto. Se mira la partida
-// entera (los kg que ingresan en el viaje), no una bolsa:
+// Evaluación de partida (13/12/2026, segunda versión): partidas con descarte fuera de lo normal.
+// Ingresan los kg del viaje; se descartan algunos; al productor se le pagan SOLO los kg
+// aprovechables. Los costos siguen el criterio de la cuenta normal, por bolsa de 21 kg:
 //
-//   descarte real      = kg descartados ÷ kg ingresados                      (6.000 ÷ 10.000 = 60 %)
-//   kg aprovechables   = kg ingresados − kg descartados                      (10.000 − 6.000 = 4.000)
-//   bolsas             = kg aprovechables ÷ kg por bolsa, enteras hacia abajo (4.000 ÷ 21 = 190)
-//   ingresos           = bolsas × precio de venta por bolsa                  (190 × 13.000 = 2.470.000)
-//   gastos             = (mano de obra + bolsa) × bolsas + flete del viaje
-//                        + (carga + descarga + juntada) × kg INGRESADOS       (el descarte también se carga y se junta)
-//   tu ganancia        = ingresos × % ganancia                               (como Precio máximo: % de la venta)
-//   queda para pagar   = ingresos − gastos − tu ganancia
-//   precio máximo/kg   = queda ÷ kg ingresados                               (al productor se le pagan todos los kg)
+//   descarte real      = kg descartados ÷ kg ingresados                       (4.000 ÷ 10.000 = 40 %)
+//   kg aprovechables   = kg ingresados − kg descartados                       (6.000)
+//   bolsas completas   = kg aprovechables ÷ kg por bolsa, hacia abajo         (6.000 ÷ 21 = 285)
+//   kg ingresados por bolsa = kg por bolsa × ingresados ÷ aprovechables       (21 × 10.000 ÷ 6.000 = 35)
+//   flete por bolsa    = flete ÷ kg del viaje × kg ingresados por bolsa       (20 × 35 = 700)
+//   carga / descarga / juntada = $ por kg × kg por bolsa                      (11 × 21, 11 × 21, 20 × 21)
+//   gastos por bolsa   = mano de obra + bolsa + flete + carga + descarga + juntada
+//   tu ganancia        = venta × % ganancia                                   (como Precio máximo: % de la venta)
+//   precio máximo      = (venta − gastos − tu ganancia) ÷ kg por bolsa         ($ por kg aprovechable)
+//   pago al productor  = precio × kg aprovechables                            (350 × 6.000 = 2.100.000)
 // Si cambiás una fórmula: agregá una prueba en calculo.test.ts.
 
-/** Textos tal como los escribe la persona. Devuelve null si falta algún dato o no tiene sentido. */
+/** Textos tal como los escribe la persona. null si el descarte falta o no tiene sentido.
+ *  `precio` es null si no hay precio de venta (igual se informa el rendimiento). */
 export function evaluarPartida(c: ConfigZapallo, pideTexto: string, descarteKgTexto: string, ventaTexto: string, gananciaTexto: string) {
   const n = numeroOCero;
   const ingresados = n(c.kgViaje);
   const kgBolsa = n(c.kgBolsa);
   const descartados = leerEscrito(descarteKgTexto);
-  const venta = leerEscrito(ventaTexto);
-  const g = leerEscrito(gananciaTexto);
   if (!ingresados.gt(0) || !kgBolsa.gt(0) || descartados === null || descartados.lt(0) || descartados.gt(ingresados)) return null;
-  if (venta === null || venta.lte(0) || g === null || g.lt(0) || g.gte(100)) return null;
   const aprovechables = ingresados.minus(descartados);
   const bolsas = aprovechables.div(kgBolsa).floor();
-  const ingresos = bolsas.times(venta);
-  const manoObra = n(c.manoObra).times(bolsas);
-  const costoBolsas = n(c.costoBolsa).times(bolsas);
-  const flete = n(c.precioFlete);
-  const carga = n(c.cargaKg).times(ingresados);
-  const descarga = n(c.descargaKg).times(ingresados);
-  const juntada = n(c.juntadaKg).times(ingresados);
-  const gastos = manoObra.plus(costoBolsas).plus(flete).plus(carga).plus(descarga).plus(juntada);
-  const ganancia = ingresos.times(g).div(100);
-  const queda = ingresos.minus(gastos).minus(ganancia);
-  const maximoKg = queda.div(ingresados);
   const pide = leerEscrito(pideTexto);
-  const hayPide = pide !== null && pide.gt(0);
-  return {
+  const pideOk = pide !== null && pide.gt(0) ? pide : null;
+  const rendimiento = {
     ingresados,
     descartados,
     descartePct: descartados.div(ingresados).times(100),
     aprovechables,
     kgBolsa,
     bolsas,
-    venta,
-    ingresos,
-    manoObra,
-    costoBolsas,
-    flete,
-    carga,
-    descarga,
-    juntada,
-    gastos,
-    gananciaPct: g,
-    ganancia,
-    queda,
-    maximoKg,
-    pide: hayPide ? pide : null,
-    /** pide − máximo: positivo = cuánto debería bajar por kg. */
-    diferencia: hayPide ? pide.minus(maximoKg) : null,
+    pide: pideOk,
+    pagoProductor: pideOk ? pideOk.times(aprovechables) : null,
+  };
+  const venta = leerEscrito(ventaTexto);
+  const g = leerEscrito(gananciaTexto);
+  if (!aprovechables.gt(0) || venta === null || venta.lte(0) || g === null || g.lt(0) || g.gte(100)) return { ...rendimiento, precio: null };
+  const kgIngresadosBolsa = kgBolsa.times(ingresados).div(aprovechables);
+  const flete = n(c.precioFlete).div(ingresados).times(kgIngresadosBolsa);
+  const carga = n(c.cargaKg).times(kgBolsa);
+  const descarga = n(c.descargaKg).times(kgBolsa);
+  const juntada = n(c.juntadaKg).times(kgBolsa);
+  const manoObra = n(c.manoObra);
+  const costoBolsa = n(c.costoBolsa);
+  const gastos = manoObra.plus(costoBolsa).plus(flete).plus(carga).plus(descarga).plus(juntada);
+  const ganancia = venta.times(g).div(100);
+  const queda = venta.minus(gastos).minus(ganancia);
+  const maximoKg = queda.div(kgBolsa);
+  // Rentabilidad pagando lo que pide (si pidió algo)
+  const costoConPide = pideOk ? pideOk.times(kgBolsa).plus(gastos) : null;
+  const gananciaConPide = costoConPide ? venta.minus(costoConPide) : null;
+  return {
+    ...rendimiento,
+    precio: {
+      venta,
+      gananciaPct: g,
+      kgIngresadosBolsa,
+      manoObra,
+      costoBolsa,
+      flete,
+      carga,
+      descarga,
+      juntada,
+      gastos,
+      ganancia,
+      queda,
+      maximoKg,
+      /** pide − máximo: positivo = cuánto habría que descontarle por kg. */
+      diferencia: pideOk ? pideOk.minus(maximoKg) : null,
+      costoConPide,
+      gananciaConPide,
+      gananciaPctConPide: gananciaConPide ? gananciaConPide.div(venta).times(100) : null,
+      gananciaPartidaConPide: gananciaConPide ? gananciaConPide.times(bolsas) : null,
+      gananciaPartida: ganancia.times(bolsas),
+    },
   };
 }
