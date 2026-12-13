@@ -30,6 +30,9 @@ export function CalculadoraZapallo() {
   const [editando, setEditando] = useState(false);
   // Precio de venta
   const [pagado, setPagado] = useState("");
+  // Precio máximo: arranca con los de Datos de la cuenta; si los cambiás acá, quedan solo acá (null = el de Datos)
+  const [ventaMax, setVentaMax] = useState<string | null>(null);
+  const [ganMax, setGanMax] = useState<string | null>(null);
   // Evaluación de partida
   const [pide, setPide] = useState("");
   const [descKg, setDescKg] = useState("");
@@ -61,7 +64,9 @@ export function CalculadoraZapallo() {
     };
   }, [config, kgUsado, fleteUsado, kgViajeUsado]);
   const minimo = useMemo(() => (cfg ? precioVentaMinimo(cfg, pagado, descUsado, ganUsada) : null), [cfg, pagado, descUsado, ganUsada]);
-  const maximo = useMemo(() => (cfg ? cuantoPuedoPagar(cfg, venta, descUsado, ganUsada, "") : null), [cfg, venta, descUsado, ganUsada]);
+  const ventaMaxUsada = ventaMax ?? venta;
+  const ganMaxUsada = ganMax ?? ganUsada;
+  const maximo = useMemo(() => (cfg ? cuantoPuedoPagar(cfg, ventaMaxUsada, descUsado, ganMaxUsada, "") : null), [cfg, ventaMaxUsada, descUsado, ganMaxUsada]);
   const evaluacion = useMemo(() => (cfg ? evaluarPartida(cfg, pide, descKg, venta, ganUsada) : null), [cfg, pide, descKg, venta, ganUsada]);
   if (!config || !cfg) return <Cargando error={error} />;
 
@@ -245,11 +250,11 @@ export function CalculadoraZapallo() {
         <>
           <div className="card">
             <div className="grid g2">
-              <Campo label="Tu precio de venta" ayuda="Por bolsa. Es el de Datos de la cuenta: si lo cambiás acá, cambia allá también.">
-                {(id) => <Numero id={id} value={venta} onChange={setVenta} pre="$" suf="/bolsa" placeholder="0" />}
+              <Campo label="Tu precio de venta" ayuda="Por bolsa. Viene de Datos de la cuenta; si lo cambiás acá, queda solo acá.">
+                {(id) => <Numero id={id} value={ventaMaxUsada} onChange={setVentaMax} pre="$" suf="/bolsa" placeholder="0" />}
               </Campo>
-              <Campo label="Tu ganancia" ayuda={`% de la venta. En Configuración: ${num(gananciaDe(config))}\u00a0%.`}>
-                {(id) => <Numero id={id} value={ganUsada} onChange={setGanancia} suf="% de la venta" />}
+              <Campo label="Tu ganancia" ayuda="% de la venta. Viene de Datos de la cuenta; si la cambiás acá, queda solo acá.">
+                {(id) => <Numero id={id} value={ganMaxUsada} onChange={setGanMax} suf="% de la venta" />}
               </Campo>
             </div>
           </div>
@@ -264,10 +269,10 @@ export function CalculadoraZapallo() {
               <div className="calc-grande">
                 {$(maximo.maximoKg)} <small>/ kg</small>
               </div>
-              <p className="calc-nota2">{`Cubre todos los costos y tu ${num(ganUsada)} % de la venta (${$(maximo.ganancia, 0)} por bolsa).`}</p>
+              <p className="calc-nota2">{`Cubre todos los costos y tu ${num(ganMaxUsada)} % de la venta (${$(maximo.ganancia, 0)} por bolsa).`}</p>
             </div>
           )}
-          <ComoCalculaMaximo cfg={cfg} descarte={descUsado} ganancia={ganUsada} maximo={maximo} />
+          <ComoCalculaMaximo cfg={cfg} descarte={descUsado} ganancia={ganMaxUsada} maximo={maximo} />
         </>
       )}
 

@@ -324,6 +324,14 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   await page.waitForTimeout(200);
   ok((await page.getByLabel('Tu precio de venta').inputValue()).includes('13'), 'zapallo precio máximo: trae la venta de Datos de la cuenta');
   ok((await texto()).includes('$ 385,19'), 'zapallo calculadora: vendiendo a $ 13.000 podés pagar hasta $ 385,19 el kg');
+  await page.getByLabel('Tu precio de venta').fill('14.000');
+  await page.waitForTimeout(200);
+  await page.click('a:has-text("Cambiar datos")');
+  await page.waitForSelector('text=Datos de la cuenta');
+  ok((await texto()).includes('Venta $ 13.000 por bolsa'), 'zapallo precio máximo: cambiar la venta ahí no cambia Datos de la cuenta');
+  await page.click('a.calc-herramienta:has-text("Precio máximo al productor")');
+  await page.waitForSelector('text=Precio máximo por kg');
+  await page.getByLabel('Tu precio de venta').fill('13.000');
   await page.click('a:has-text("Cambiar datos")');
   await page.click('button:has-text("Editar datos")');
   await page.getByLabel('Descarte habitual').fill('0');
