@@ -307,8 +307,15 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   // Calculadora de Zapallo (con la configuración inicial: 21 kg, 10 %, gastos $ 2.802)
   await page.goto(URL + '#z-calculadora');
   await page.waitForSelector('text=Datos de la cuenta');
-  ok((await texto()).includes('21 kg por bolsa · 10 % descarte · Flete $ 200.000') && (await page.locator('.calc-herramienta').count()) === 2,
+  ok((await texto()).includes('21 kg por bolsa · 10 % descarte · Ganancia 10 % · Flete $ 200.000') && (await page.locator('.calc-herramienta').count()) === 2,
     'zapallo calculadora: datos de Configuración y 2 herramientas');
+  await page.click('a.calc-herramienta:has-text("Precio de venta")');
+  await page.getByLabel('Precio pagado al productor').fill('350');
+  await page.waitForSelector('text=Precio mínimo de venta');
+  await page.waitForTimeout(200);
+  ok((await texto()).includes('$ 12.096,67') && (await texto()).includes('$ 10.887,00'), 'zapallo precio de venta: pagando $ 350, costo $ 10.887 y venta mínima $ 12.096,67');
+  await page.click('a:has-text("← Calculadora")');
+  ok(!(await page.locator('text=Venta $').isVisible()), 'zapallo calculadora: el precio de venta no está en Datos de la cuenta');
   await page.click('a.calc-herramienta:has-text("Precio máximo al productor")');
   await page.getByLabel('Tu precio de venta').fill('13.000');
   await page.waitForSelector('text=Precio máximo por kg');
@@ -316,18 +323,12 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   ok((await texto()).includes('$ 385,19'), 'zapallo calculadora: vendiendo a $ 13.000 podés pagar hasta $ 385,19 el kg');
   await page.click('a:has-text("Cambiar datos")');
   await page.click('button:has-text("Editar datos")');
-  await page.getByLabel('Descarte').fill('0');
+  await page.getByLabel('Descarte habitual').fill('0');
   await page.click('button:has-text("Listo")');
   await page.click('a.calc-herramienta:has-text("Precio máximo al productor")');
   await page.waitForSelector('text=Precio máximo por kg');
   await page.waitForTimeout(200);
   ok((await texto()).includes('$ 423,71'), 'zapallo calculadora: sin descarte, hasta $ 423,71 el kg (8.898 ÷ 21)');
-  await page.goto(URL + '#z-calculadora-evaluacion');
-  await page.waitForSelector('text=Cargá el precio solicitado');
-  await page.getByLabel('Precio solicitado').fill('350');
-  await page.getByLabel('Descarte de la partida').fill('20');
-  await page.waitForTimeout(200);
-  ok((await texto()).includes('$ 291,67'), 'zapallo evaluación: pide 350 con 20 % de descarte (normal 0 % en esta prueba) → recomendado $ 291,67');
 
   await page.goto(URL + '#z-configuracion');
   await page.waitForSelector('text=Bolsa y descarte');
@@ -359,7 +360,7 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   await cel.screenshot({ path: OUT + '/09-estadisticas-oscuro.png', fullPage: true });
 
   // En el celular ningún campo puede tener letra de menos de 16: si no, el iPhone hace zoom al tocarlo.
-  for (const h of ['#nueva', '#configuracion', '#calculadora-venta', '#t-nuevo', '#t-configuracion', '#t-calculadora', '#z-nueva', '#z-configuracion', '#z-calculadora-maximo']) {
+  for (const h of ['#nueva', '#configuracion', '#calculadora-venta', '#t-nuevo', '#t-configuracion', '#t-calculadora', '#z-nueva', '#z-configuracion', '#z-calculadora-venta', '#z-calculadora-maximo']) {
     await cel.goto(URL + h);
     await cel.waitForSelector('main input');
     const chicos = await cel.evaluate(() =>
