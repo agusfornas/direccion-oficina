@@ -322,6 +322,7 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   await page.click('a.calc-herramienta:has-text("Precio máximo al productor")');
   await page.waitForSelector('text=Precio máximo por kg');
   await page.waitForTimeout(200);
+  ok((await page.getByLabel('Tu precio de venta').inputValue()).includes('13'), 'zapallo precio máximo: trae la venta de Datos de la cuenta');
   ok((await texto()).includes('$ 385,19'), 'zapallo calculadora: vendiendo a $ 13.000 podés pagar hasta $ 385,19 el kg');
   await page.click('a:has-text("Cambiar datos")');
   await page.click('button:has-text("Editar datos")');
@@ -372,7 +373,7 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   await cel.screenshot({ path: OUT + '/09-estadisticas-oscuro.png', fullPage: true });
 
   // En el celular ningún campo puede tener letra de menos de 16: si no, el iPhone hace zoom al tocarlo.
-  for (const h of ['#nueva', '#configuracion', '#calculadora-venta', '#t-nuevo', '#t-configuracion', '#t-calculadora', '#z-nueva', '#z-configuracion', '#z-calculadora-venta', '#z-calculadora-evaluacion']) {
+  for (const h of ['#nueva', '#configuracion', '#calculadora-venta', '#t-nuevo', '#t-configuracion', '#t-calculadora', '#z-nueva', '#z-configuracion', '#z-calculadora-venta', '#z-calculadora-maximo', '#z-calculadora-evaluacion']) {
     await cel.goto(URL + h);
     await cel.waitForSelector('main input');
     const chicos = await cel.evaluate(() =>

@@ -243,8 +243,18 @@ export function CalculadoraZapallo() {
 
       {sub === "maximo" && (
         <>
+          <div className="card">
+            <div className="grid g2">
+              <Campo label="Tu precio de venta" ayuda="Por bolsa. Es el de Datos de la cuenta: si lo cambiás acá, cambia allá también.">
+                {(id) => <Numero id={id} value={venta} onChange={setVenta} pre="$" suf="/bolsa" placeholder="0" />}
+              </Campo>
+              <Campo label="Tu ganancia" ayuda={`% de la venta. En Configuración: ${num(gananciaDe(config))}\u00a0%.`}>
+                {(id) => <Numero id={id} value={ganUsada} onChange={setGanancia} suf="% de la venta" />}
+              </Campo>
+            </div>
+          </div>
           {!maximo ? (
-            faltaVenta("Cargá el precio de venta por bolsa en")
+            <div className="aviso info">Cargá tu precio de venta por bolsa.</div>
           ) : (
             <div className="card">
               <div className="calc-head">
