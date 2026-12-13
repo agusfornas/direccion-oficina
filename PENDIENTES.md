@@ -83,8 +83,12 @@ Lista viva. Se tacha cuando está hecho y probado.
 - [x] Calculadora de Zapallo (12/12/2026): datos compartidos (kg por bolsa, descarte, flete y kg del viaje; de
   Configuración, editables para simular) y herramientas "Precio máximo al productor" (con tu precio de venta y tu
   ganancia % de la venta) y "Evaluación de partida" (antes "Simulador de descarte"). Ganancia nueva en Configuración (gananciaPct, 10 % por defecto).
-- [ ] Evaluación de partida (12/12/2026, nombre nuevo del Simulador de descarte): precio solicitado + % de descarte →
-  impacto en tus costos y precio recomendado. Falta que el dueño confirme qué es el "precio recomendado".
+- [x] Evaluación de partida (13/12/2026, pedido del dueño; antes "Simulador de descarte"): se cargan precio solicitado y
+  kg de descarte reales; mira la partida entera (kg del viaje = kg ingresados): bolsas enteras con lo aprovechable × precio
+  de venta, menos mano de obra y bolsas por bolsa, flete del viaje y carga/descarga/juntada sobre los kg INGRESADOS, menos
+  tu % de la venta, ÷ kg ingresados = precio máximo por kg. Ej.: 10.000 kg, 60 % → $ 131,80; 10 % → $ 374,56 (venta $ 13.000).
+- [x] Precio de venta por bolsa en "Datos de la cuenta" de la Calculadora de Zapallo (lo usan las dos herramientas).
+  No está en Configuración: arranca vacío. Si el dueño quiere que se recuerde, agregarlo como campo opcional.
 
 ## Para decidir (no se tocó para no cambiar resultados)
 - [x] Precio pedido opcional: vacío o 0 se puede guardar ("A negociar", sin recomendado) (26/11/2026).
