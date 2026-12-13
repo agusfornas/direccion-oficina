@@ -1,6 +1,7 @@
 // Calculadora de Zapallo (12/12/2026; tres herramientas desde el 13/12/2026).
-// Arriba "Datos de la cuenta" compartidos: kg por bolsa, descarte habitual, precio de venta por bolsa
-// (no está en Configuración: arranca vacío), tu ganancia, flete y kg del viaje. Vienen de Configuración
+// Arriba "Datos de la cuenta" compartidos: kg por bolsa, descarte habitual, tu ganancia, flete y kg del
+// viaje. El precio de venta por bolsa no es compartido: cada herramienta que lo usa tiene el suyo
+// (no está en Configuración: arranca vacío). Los compartidos vienen de Configuración
 // y se pueden cambiar solo para simular: Configuración y Nueva partida no cambian. Herramientas:
 //   #z-calculadora-venta       Precio de venta: con lo que le pagás al productor, a cuánto vender la bolsa
 //   #z-calculadora-maximo      Precio máximo al productor: partida normal (descarte habitual)
@@ -26,16 +27,17 @@ export function CalculadoraZapallo() {
   const [flete, setFlete] = useState<string | null>(null);
   const [kgViaje, setKgViaje] = useState<string | null>(null);
   const [ganancia, setGanancia] = useState<string | null>(null);
-  const [venta, setVenta] = useState("");
   const [editando, setEditando] = useState(false);
   // Precio de venta
   const [pagado, setPagado] = useState("");
-  // Precio máximo: arranca con los de Datos de la cuenta; si los cambiás acá, quedan solo acá (null = el de Datos)
-  const [ventaMax, setVentaMax] = useState<string | null>(null);
+  // Precio máximo: su precio de venta; la ganancia arranca con la de Datos de la cuenta y si la cambiás
+  // acá queda solo acá (null = la de Datos)
+  const [ventaMax, setVentaMax] = useState("");
   const [ganMax, setGanMax] = useState<string | null>(null);
   // Evaluación de partida
   const [pide, setPide] = useState("");
   const [descKg, setDescKg] = useState("");
+  const [ventaEval, setVentaEval] = useState("");
   const hash = useHash();
   const resto = hash.replace(/^#\/?z-calculadora-?/, "");
   const sub: Sub | "" = resto in HERRAMIENTAS ? (resto as Sub) : "";
@@ -64,30 +66,17 @@ export function CalculadoraZapallo() {
     };
   }, [config, kgUsado, fleteUsado, kgViajeUsado]);
   const minimo = useMemo(() => (cfg ? precioVentaMinimo(cfg, pagado, descUsado, ganUsada) : null), [cfg, pagado, descUsado, ganUsada]);
-  const ventaMaxUsada = ventaMax ?? venta;
   const ganMaxUsada = ganMax ?? ganUsada;
-  const maximo = useMemo(() => (cfg ? cuantoPuedoPagar(cfg, ventaMaxUsada, descUsado, ganMaxUsada, "") : null), [cfg, ventaMaxUsada, descUsado, ganMaxUsada]);
-  const evaluacion = useMemo(() => (cfg ? evaluarPartida(cfg, pide, descKg, venta, ganUsada) : null), [cfg, pide, descKg, venta, ganUsada]);
+  const maximo = useMemo(() => (cfg ? cuantoPuedoPagar(cfg, ventaMax, descUsado, ganMaxUsada, "") : null), [cfg, ventaMax, descUsado, ganMaxUsada]);
+  const evaluacion = useMemo(() => (cfg ? evaluarPartida(cfg, pide, descKg, ventaEval, ganUsada) : null), [cfg, pide, descKg, ventaEval, ganUsada]);
   if (!config || !cfg) return <Cargando error={error} />;
 
   const $ = (v: Decimal | string | number, dec = 2) => plata(v.toString(), dec);
   const num = (t: string, dec = 1) => numeroFijo(leerEscrito(t)?.toString() ?? "0", dec).replace(/,0+$/, "");
   const ent = (v: Decimal) => numeroFijo(v.toString(), 0);
   const pct = (v: Decimal) => `${numeroFijo(v.toString(), 1).replace(/,0$/, "")} %`;
-  const ventaNum = leerEscrito(venta);
   const resumen =
-    `${num(kgUsado)} kg por bolsa · ${num(descUsado)} % descarte · ` +
-    (ventaNum?.gt(0) ? `Venta ${plata(ventaNum.toString(), 0)} por bolsa · ` : "") +
-    `Ganancia ${num(ganUsada)} % · Flete ${plata(cfg.precioFlete, 0)}`;
-  const faltaVenta = (texto: string) => (
-    <div className="aviso info">
-      {`${texto} `}
-      <a href="#z-calculadora" onClick={() => setEditando(true)}>
-        Datos de la cuenta
-      </a>
-      .
-    </div>
-  );
+    `${num(kgUsado)} kg por bolsa · ${num(descUsado)} % descarte · ` + `Ganancia ${num(ganUsada)} % · Flete ${plata(cfg.precioFlete, 0)}`;
   const descKgNum = leerEscrito(descKg);
   const ingresadosNum = leerEscrito(kgViajeUsado);
   const errorDescKg =
@@ -102,7 +91,6 @@ export function CalculadoraZapallo() {
     <div className="grid g2 mt">
       <Campo label="Kg por bolsa">{(id) => <Numero id={id} value={kgUsado} onChange={setKgBolsa} suf="kg" />}</Campo>
       <Campo label="Descarte habitual">{(id) => <Numero id={id} value={descUsado} onChange={setDescarte} suf="%" />}</Campo>
-      <Campo label="Precio de venta por bolsa">{(id) => <Numero id={id} value={venta} onChange={setVenta} pre="$" suf="/bolsa" placeholder="0" />}</Campo>
       <Campo label="Tu ganancia">{(id) => <Numero id={id} value={ganUsada} onChange={setGanancia} suf="% de la venta" />}</Campo>
       <Campo label="Flete del viaje">{(id) => <Numero id={id} value={fleteUsado} onChange={setFlete} pre="$" suf="/viaje" />}</Campo>
       <Campo label="Kg del viaje" ayuda="Kilos que ingresan por viaje.">
@@ -250,8 +238,8 @@ export function CalculadoraZapallo() {
         <>
           <div className="card">
             <div className="grid g2">
-              <Campo label="Tu precio de venta" ayuda="Por bolsa. Viene de Datos de la cuenta; si lo cambiás acá, queda solo acá.">
-                {(id) => <Numero id={id} value={ventaMaxUsada} onChange={setVentaMax} pre="$" suf="/bolsa" placeholder="0" />}
+              <Campo label="Tu precio de venta" ayuda="Por bolsa.">
+                {(id) => <Numero id={id} value={ventaMax} onChange={setVentaMax} pre="$" suf="/bolsa" placeholder="0" />}
               </Campo>
               <Campo label="Tu ganancia" ayuda="% de la venta. Viene de Datos de la cuenta; si la cambiás acá, queda solo acá.">
                 {(id) => <Numero id={id} value={ganMaxUsada} onChange={setGanMax} suf="% de la venta" />}
@@ -285,6 +273,9 @@ export function CalculadoraZapallo() {
               </Campo>
               <Campo label="Kilos de descarte" ayuda={`De ${num(kgViajeUsado, 0)} kg ingresados.`} error={errorDescKg}>
                 {(id) => <Numero id={id} value={descKg} onChange={setDescKg} suf="kg" placeholder="0" invalido={!!errorDescKg} />}
+              </Campo>
+              <Campo label="Precio de venta por bolsa" ayuda="Para calcular el precio máximo.">
+                {(id) => <Numero id={id} value={ventaEval} onChange={setVentaEval} pre="$" suf="/bolsa" placeholder="0" />}
               </Campo>
             </div>
           </div>
@@ -337,7 +328,7 @@ export function CalculadoraZapallo() {
                   </div>
                 </div>
               </div>
-              {!ep && faltaVenta("Para calcular el precio máximo hace falta el precio de venta por bolsa en")}
+              {!ep && <div className="aviso info">Cargá el precio de venta por bolsa para calcular el precio máximo.</div>}
               {ep && (
                 <div className="card">
                   <details>

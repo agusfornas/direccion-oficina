@@ -315,23 +315,12 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   await page.waitForTimeout(200);
   ok((await texto()).includes('$ 12.096,67') && (await texto()).includes('$ 10.887,00'), 'zapallo precio de venta: pagando $ 350, costo $ 10.887 y venta mínima $ 12.096,67');
   await page.click('a:has-text("← Calculadora")');
-  await page.click('button:has-text("Editar datos")');
-  await page.getByLabel('Precio de venta por bolsa').fill('13.000');
-  await page.click('button:has-text("Listo")');
-  ok((await texto()).includes('Venta $ 13.000 por bolsa'), 'zapallo calculadora: el precio de venta queda en Datos de la cuenta');
+  ok(!(await page.locator('text=Venta $').isVisible()), 'zapallo calculadora: el precio de venta no está en Datos de la cuenta');
   await page.click('a.calc-herramienta:has-text("Precio máximo al productor")');
-  await page.waitForSelector('text=Precio máximo por kg');
-  await page.waitForTimeout(200);
-  ok((await page.getByLabel('Tu precio de venta').inputValue()).includes('13'), 'zapallo precio máximo: trae la venta de Datos de la cuenta');
-  ok((await texto()).includes('$ 385,19'), 'zapallo calculadora: vendiendo a $ 13.000 podés pagar hasta $ 385,19 el kg');
-  await page.getByLabel('Tu precio de venta').fill('14.000');
-  await page.waitForTimeout(200);
-  await page.click('a:has-text("Cambiar datos")');
-  await page.waitForSelector('text=Datos de la cuenta');
-  ok((await texto()).includes('Venta $ 13.000 por bolsa'), 'zapallo precio máximo: cambiar la venta ahí no cambia Datos de la cuenta');
-  await page.click('a.calc-herramienta:has-text("Precio máximo al productor")');
-  await page.waitForSelector('text=Precio máximo por kg');
   await page.getByLabel('Tu precio de venta').fill('13.000');
+  await page.waitForSelector('text=Precio máximo por kg');
+  await page.waitForTimeout(200);
+  ok((await texto()).includes('$ 385,19'), 'zapallo calculadora: vendiendo a $ 13.000 podés pagar hasta $ 385,19 el kg');
   await page.click('a:has-text("Cambiar datos")');
   await page.click('button:has-text("Editar datos")');
   await page.getByLabel('Descarte habitual').fill('0');
@@ -344,6 +333,9 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   await page.waitForSelector('text=Cargá los kilos de descarte');
   await page.getByLabel('Precio solicitado').fill('450');
   await page.getByLabel('Kilos de descarte').fill('4.000');
+  await page.waitForSelector('text=Cargá el precio de venta por bolsa para calcular');
+  ok((await texto()).includes('285'), 'zapallo evaluación: sin precio de venta igual muestra el rendimiento (285 bolsas)');
+  await page.getByLabel('Precio de venta por bolsa').fill('13.000');
   await page.waitForTimeout(200);
   ok((await texto()).includes('$ 410,38') && (await texto()).includes('hay que descontarle $ 39,62') && (await texto()).includes('$ 2.700.000 por 6.000 kg'),
     'zapallo evaluación: 4.000 kg de descarte (40 %) → máximo $ 410,38; pide 450: descontarle $ 39,62; se pagan solo 6.000 kg');

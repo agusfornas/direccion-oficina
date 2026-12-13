@@ -90,7 +90,9 @@ Lista viva. Se tacha cuando está hecho y probado.
   · Evaluación de partida (nueva): precio solicitado (opcional) + kg de descarte reales. Al productor solo los kg
     aprovechables; costos por bolsa de 21 kg como la cuenta normal; el flete por bolsa usa los kg ingresados que
     lleva cada bolsa (21 × ingresados ÷ aprovechables). 40 % → $ 410,38/kg; 60 % → $ 393,71; 10 % → $ 421,49.
-  · Datos de la cuenta: precio de venta por bolsa (no está en Configuración: arranca vacío) y tu ganancia.
+  · Datos de la cuenta: kg por bolsa, descarte habitual, tu ganancia, flete y kg del viaje (de Configuración).
+    El precio de venta por bolsa NO está en el panel (cada partida se vende distinto): Precio máximo y Evaluación
+    tienen cada una su campo. La ganancia de Precio máximo arranca con la del panel y si la cambiás queda solo ahí.
 
 ## Para decidir (no se tocó para no cambiar resultados)
 - [x] Precio pedido opcional: vacío o 0 se puede guardar ("A negociar", sin recomendado) (26/11/2026).
