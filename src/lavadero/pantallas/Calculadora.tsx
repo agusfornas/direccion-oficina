@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { leerEscrito, numeroFijo, plata, type Decimal } from "../../comun/numeros";
 import { Campo, Cargando, mensajeDe, Numero, useHash } from "../../comun/ui";
 import { calcularPrecioVenta, calcularTacoOptimo, conPreciosDeHoy } from "../calculadora";
-import { fraccionesOptimas } from "../calculo";
+import { costoBolsaDe, fraccionesOptimas, fletePorTaco, gastoGeneralPorTaco } from "../calculo";
 import { IconoBilletera, IconoCalculadora, IconoDatos, IconoEtiqueta } from "../../comun/IconosCalculadora";
 import * as datos from "../datos";
 import type { ConfigLavadero } from "../tipos";
@@ -80,10 +80,7 @@ export function Calculadora() {
   const campos = (
     <div className="grid g2 mt">
       <Campo label="Kg por taco">{(id) => <Numero id={id} value={kgUsados} onChange={setKgTaco} suf="kg" placeholder={kgConfig || "32"} />}</Campo>
-      <Campo
-        label="Tacos por viaje"
-        ayuda={fletePorTaco ? `Flete por taco: ${$(fletePorTaco)} (viaje de ${plata(config.flete.costoViaje, 0)}).` : undefined}
-      >
+      <Campo label="Tacos por viaje" ayuda={fletePorTaco ? `Flete por taco: ${$(fletePorTaco)} (viaje de ${plata(config.flete.costoViaje, 0)}).` : undefined}>
         {(id) => <Numero id={id} value={tacosUsados} onChange={setTacosViaje} suf="tacos" placeholder={tacosConfig || "0"} />}
       </Campo>
       <Campo label="Precio que pide el productor" ayuda="Opcional.">
@@ -100,8 +97,8 @@ export function Calculadora() {
             <div>
               <h1>Calculadora de Lavadero</h1>
               <p>
-                Cuenta toda la Elegida como Cubitos y toda la Común como Moñitos. En una partida real, con 20×1, Moños (Ext), Moños o Industrial, el
-                límite puede dar más.
+                Cuenta toda la Elegida como Cubitos y toda la Común como Moñitos. En una partida real, con 20×1, Moños (Ext), Moños o Industrial, el límite
+                puede dar más.
               </p>
             </div>
           </div>
@@ -175,9 +172,7 @@ export function Calculadora() {
               </p>
             </div>
           </div>
-          {d && d.faltantes.length > 0 && (
-            <div className="aviso warn">Falta configurar precio de venta o mano de obra de: {d.faltantes.join(", ")}.</div>
-          )}
+          {d && d.faltantes.length > 0 && <div className="aviso warn">Falta configurar precio de venta o mano de obra de: {d.faltantes.join(", ")}.</div>}
           {sub === "limite" && (
             <>
               {d && (
@@ -242,7 +237,7 @@ export function Calculadora() {
               )}
 
               {d && d.maximoKg !== null && (
-                <ComoCalcula parte={1} d={d} dHoy={hayHoy && dHoy && dHoy.maximoKg !== null ? dHoy : null} pv={pv} paga={paga} tuPct={tuPct} />
+                <ComoCalcula parte={1} d={d} dHoy={hayHoy && dHoy && dHoy.maximoKg !== null ? dHoy : null} pv={pv} paga={paga} tuPct={tuPct} cfg={cfg!} />
               )}
             </>
           )}
@@ -309,7 +304,7 @@ export function Calculadora() {
               )}
 
               {d && d.maximoKg !== null && (
-                <ComoCalcula parte={2} d={d} dHoy={hayHoy && dHoy && dHoy.maximoKg !== null ? dHoy : null} pv={pv} paga={paga} tuPct={tuPct} />
+                <ComoCalcula parte={2} d={d} dHoy={hayHoy && dHoy && dHoy.maximoKg !== null ? dHoy : null} pv={pv} paga={paga} tuPct={tuPct} cfg={cfg!} />
               )}
             </>
           )}
@@ -349,7 +344,7 @@ export function Calculadora() {
               </div>
 
               {d && d.maximoKg !== null && (
-                <ComoCalcula parte={3} d={d} dHoy={hayHoy && dHoy && dHoy.maximoKg !== null ? dHoy : null} pv={pv} paga={paga} tuPct={tuPct} />
+                <ComoCalcula parte={3} d={d} dHoy={hayHoy && dHoy && dHoy.maximoKg !== null ? dHoy : null} pv={pv} paga={paga} tuPct={tuPct} cfg={cfg!} />
               )}
             </>
           )}
@@ -369,6 +364,7 @@ function ComoCalcula({
   pv,
   paga,
   tuPct,
+  cfg,
 }: {
   parte: 1 | 2 | 3;
   d: Taco;
@@ -376,17 +372,43 @@ function ComoCalcula({
   pv: PrecioVenta | null;
   paga: string;
   tuPct: string;
+  cfg: ConfigLavadero;
 }) {
   const x = d.detalle;
   const kg = numeroFijo(d.kgTaco.toString(), 2);
   const $ = (v: Decimal, decimales = 2) => plata(v.toString(), decimales);
-  const filasDe = (t: Taco["detalle"]): [string, Decimal][] => [
-    ["Mano de obra", t.manoObra],
-    ["Bolsas", t.bolsasCosto],
-    ["Entacada", t.entacada],
-    ["Flete", t.flete],
-    ["Gastos generales", t.gastosGenerales],
-    [`Tu ${tuPct}\u00a0% de la venta`, t.ganancia],
+  // De dónde sale cada gasto (subtítulo gris debajo del nombre), 14/12/2026.
+  const bolsasTxt = (n: Decimal) => numeroFijo(n.toString(), 2);
+  const producto = (id: string) => cfg.productos.find((p) => p.id === id);
+  const deProductos = (t: Taco["detalle"], porBolsa: (id: string) => Decimal | null) =>
+    t.bolsas
+      .map((b) => {
+        const v = porBolsa(b.id);
+        return v === null ? null : `${bolsasTxt(b.bolsas)} ${b.nombre} × ${$(v)}`;
+      })
+      .filter(Boolean)
+      .join(" + ");
+  const fleteTaco = fletePorTaco(cfg);
+  const ggTaco = gastoGeneralPorTaco(cfg);
+  const gg = cfg.gastosGenerales;
+  const filasDe = (t: Taco["detalle"]): [string, Decimal, string][] => [
+    ["Mano de obra", t.manoObra, deProductos(t, (id) => leerEscrito(producto(id)?.manoObra ?? "") ?? null)],
+    [
+      "Bolsas",
+      t.bolsasCosto,
+      deProductos(t, (id) => {
+        const p = producto(id);
+        return p ? costoBolsaDe(p, cfg) : null;
+      }),
+    ],
+    ["Entacada", t.entacada, `${$(leerEscrito(cfg.entacadaPorTaco) ?? t.entacada)} por taco`],
+    ["Flete", t.flete, fleteTaco ? `${plata(cfg.flete.costoViaje, 0)} el viaje ÷ ${cfg.flete.tacosPorViaje} tacos` : ""],
+    [
+      "Gastos generales",
+      t.gastosGenerales,
+      gg.modo === "MENSUAL" && ggTaco ? `${plata(gg.mensualTotal, 0)} por mes ÷ ${gg.mensualTacos} tacos` : `${$(ggTaco ?? t.gastosGenerales)} por taco`,
+    ],
+    [`Tu ${tuPct}\u00a0% de la venta`, t.ganancia, `${tuPct}\u00a0% de ${$(t.ventas)}`],
   ];
   const tablaGastos = (t: Taco["detalle"]) => (
     <div className="tabla-wrap">
@@ -396,9 +418,12 @@ function ComoCalcula({
           <col style={{ width: "38%" }} />
         </colgroup>
         <tbody>
-          {filasDe(t).map(([n, v]) => (
+          {filasDe(t).map(([n, v, sub]) => (
             <tr key={n}>
-              <td>{n}</td>
+              <td>
+                {n}
+                {sub && <span className="mut">{sub}</span>}
+              </td>
               <td className="r">{$(v)}</td>
             </tr>
           ))}
@@ -469,8 +494,8 @@ function ComoCalcula({
                 </>
               ) : (
                 <p>
-                  Es la misma cuenta del punto 1, pero con los precios de Cubitos y Moñitos que cargues en "Precios de venta de hoy". Los gastos no
-                  cambian, salvo tu ganancia, que es un % de la venta.
+                  Es la misma cuenta del punto 1, pero con los precios de Cubitos y Moñitos que cargues en "Precios de venta de hoy". Los gastos no cambian,
+                  salvo tu ganancia, que es un % de la venta.
                 </p>
               )}
             </>
@@ -496,8 +521,8 @@ function ComoCalcula({
                 </>
               ) : (
                 <p>
-                  Cargá el precio que pagás la zanahoria. Suma ese costo a los demás gastos del taco, le agrega tu ganancia y reparte la diferencia en
-                  el mismo % sobre el precio de cada producto.
+                  Cargá el precio que pagás la zanahoria. Suma ese costo a los demás gastos del taco, le agrega tu ganancia y reparte la diferencia en el mismo
+                  % sobre el precio de cada producto.
                 </p>
               )}
             </>
@@ -507,4 +532,3 @@ function ComoCalcula({
     </div>
   );
 }
-
