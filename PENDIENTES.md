@@ -69,6 +69,9 @@ Lista viva. Se tacha cuando está hecho y probado.
   #E8E8E8), tarjetas y campos con borde fino sin sombra, rótulos sin mayúsculas, menú tipo pestañas, botón
   principal azul #2858E8, fecha alineada en el iPhone. Solo estilos (04/12/2026).
 - [x] Zapallo con su propio color en el inicio: naranja calabaza #E98224, símbolo blanco (12/12/2026).
+- [x] Calculadora de Lavadero, "Precios de venta de hoy" (14/12/2026): los campos vienen cargados con los precios de
+  Configuración y el precio límite se ve siempre; antes solo aparecía al escribir un precio distinto y parecía no calcular.
+  "Cómo se calcula" muestra la tabla de gastos del taco (mano de obra, bolsas, entacada, flete, gastos generales, tu %).
 - [x] Una sola escala de letra tomada de Nueva partida (12/12/2026): títulos de pantalla 22, títulos de tarjeta 18,
   rótulos 14, textos secundarios 12, número destacado 34. Aplicada a Inicio, Entrada y las calculadoras de
   Lavadero y Zapallo. Solo tamaños de letra (al final de `estilos.css`).

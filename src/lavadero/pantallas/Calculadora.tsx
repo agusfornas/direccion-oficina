@@ -24,8 +24,9 @@ export function Calculadora() {
   const sub = resto === "limite" || resto === "hoy" || resto === "venta" ? resto : "";
   const [pide, setPide] = useState("");
   const [tacosViaje, setTacosViaje] = useState<string | null>(null);
-  const [cubitosHoy, setCubitosHoy] = useState("");
-  const [monitosHoy, setMonitosHoy] = useState("");
+  // Precios de venta de hoy: null = el de Configuración (el campo lo muestra cargado, 14/12/2026).
+  const [cubitosHoy, setCubitosHoy] = useState<string | null>(null);
+  const [monitosHoy, setMonitosHoy] = useState<string | null>(null);
   const [paga, setPaga] = useState("");
 
   useEffect(() => {
@@ -54,13 +55,19 @@ export function Calculadora() {
     const t = leerEscrito(tacosUsados);
     return t && t.gt(0) ? { ...config, flete: { ...config.flete, tacosPorViaje: t.toString() } } : config;
   }, [config, tacosUsados]);
-  const cfgHoy = useMemo(() => (cfg ? conPreciosDeHoy(cfg, cubitosHoy, monitosHoy) : null), [cfg, cubitosHoy, monitosHoy]);
+  const cfgHoy = useMemo(() => (cfg ? conPreciosDeHoy(cfg, cubitosHoy ?? "", monitosHoy ?? "") : null), [cfg, cubitosHoy, monitosHoy]);
   const d = useMemo(() => (cfg ? calcularTacoOptimo(cfg, kgUsados, pide) : null), [cfg, kgUsados, pide]);
   const dHoy = useMemo(() => (cfgHoy ? calcularTacoOptimo(cfgHoy, kgUsados, pide) : null), [cfgHoy, kgUsados, pide]);
   const pv = useMemo(() => (cfg ? calcularPrecioVenta(cfg, kgUsados, paga) : null), [cfg, kgUsados, paga]);
   if (!config) return <Cargando error={error} />;
 
-  const hayHoy = (leerEscrito(cubitosHoy)?.gt(0) ?? false) || (leerEscrito(monitosHoy)?.gt(0) ?? false);
+  // Hay precios de hoy si alguno es distinto del de Configuración.
+  const distinto = (t: string | null, id: string) => {
+    const v = t === null ? null : leerEscrito(t);
+    const c = leerEscrito(config?.productos.find((p) => p.id === id)?.precioVenta ?? "");
+    return !!v && v.gt(0) && !(c && v.eq(c));
+  };
+  const hayHoy = distinto(cubitosHoy, "CUBITOS") || distinto(monitosHoy, "MONITOS");
   const tuPct = numeroFijo(d ? d.gananciaPct.toString() : (config.gananciaPct ?? "0"), 0);
   const $ = (v: Decimal | string | number, decimales = 2) => plata(v.toString(), decimales);
   const fr = fraccionesOptimas(config);
@@ -249,12 +256,12 @@ export function Calculadora() {
                 <div className="grid g2">
                   <Campo label="Cubitos" ayuda={`En Configuración: ${plata(precioConfig("CUBITOS"), 0)} la bolsa`}>
                     {(id) => (
-                      <Numero id={id} value={cubitosHoy} onChange={setCubitosHoy} pre="$" suf="/bolsa" placeholder={precioConfig("CUBITOS") ?? "0"} />
+                      <Numero id={id} value={cubitosHoy ?? precioConfig("CUBITOS") ?? ""} onChange={setCubitosHoy} pre="$" suf="/bolsa" placeholder="0" />
                     )}
                   </Campo>
                   <Campo label="Moñitos (Común)" ayuda={`En Configuración: ${plata(precioConfig("MONITOS"), 0)} la bolsa`}>
                     {(id) => (
-                      <Numero id={id} value={monitosHoy} onChange={setMonitosHoy} pre="$" suf="/bolsa" placeholder={precioConfig("MONITOS") ?? "0"} />
+                      <Numero id={id} value={monitosHoy ?? precioConfig("MONITOS") ?? ""} onChange={setMonitosHoy} pre="$" suf="/bolsa" placeholder="0" />
                     )}
                   </Campo>
                 </div>
@@ -263,8 +270,8 @@ export function Calculadora() {
                     type="button"
                     className="btn sm ghost mt-s"
                     onClick={() => {
-                      setCubitosHoy("");
-                      setMonitosHoy("");
+                      setCubitosHoy(null);
+                      setMonitosHoy(null);
                     }}
                   >
                     Volver a los precios de Configuración
@@ -272,17 +279,19 @@ export function Calculadora() {
                 )}
               </div>
 
-              {hayHoy && dHoy && dHoy.maximoKg !== null && (
-                <div className="card calc-hoy">
+              {dHoy && dHoy.maximoKg !== null && (
+                <div className={`card ${hayHoy ? "calc-hoy" : ""}`}>
                   <div className="calc-head">
-                    <h2>Precio límite con los precios de hoy</h2>
+                    <h2>Precio límite con estos precios</h2>
                     <span className="sub">Hasta cuánto podés pagar si vendés a esos precios</span>
                   </div>
-                  <div className="calc-modo hoy">Con los precios de venta de hoy</div>
+                  <div className={`calc-modo ${hayHoy ? "hoy" : ""}`}>{hayHoy ? "Con los precios de venta de hoy" : "Con los precios de Configuración"}</div>
                   <div className="calc-grande">
                     {$(dHoy.maximoKg)} <small>/ kg</small>
                   </div>
-                  {d?.maximoKg &&
+                  {!hayHoy && <p className="calc-nota2">Cambiá el precio de Cubitos o Moñitos y el límite se recalcula.</p>}
+                  {hayHoy &&
+                    d?.maximoKg &&
                     (() => {
                       const cambio = dHoy.maximoKg.minus(d.maximoKg);
                       return (
@@ -371,14 +380,36 @@ function ComoCalcula({
   const x = d.detalle;
   const kg = numeroFijo(d.kgTaco.toString(), 2);
   const $ = (v: Decimal, decimales = 2) => plata(v.toString(), decimales);
-  const filas: [string, Decimal][] = [
-    ["Mano de obra", x.manoObra],
-    ["Bolsas", x.bolsasCosto],
-    ["Entacada", x.entacada],
-    ["Flete", x.flete],
-    ["Gastos generales", x.gastosGenerales],
-    [`Tu ${tuPct}\u00a0% de la venta`, x.ganancia],
+  const filasDe = (t: Taco["detalle"]): [string, Decimal][] => [
+    ["Mano de obra", t.manoObra],
+    ["Bolsas", t.bolsasCosto],
+    ["Entacada", t.entacada],
+    ["Flete", t.flete],
+    ["Gastos generales", t.gastosGenerales],
+    [`Tu ${tuPct}\u00a0% de la venta`, t.ganancia],
   ];
+  const tablaGastos = (t: Taco["detalle"]) => (
+    <div className="tabla-wrap">
+      <table className="envuelve gastos-tabla">
+        <colgroup>
+          <col style={{ width: "62%" }} />
+          <col style={{ width: "38%" }} />
+        </colgroup>
+        <tbody>
+          {filasDe(t).map(([n, v]) => (
+            <tr key={n}>
+              <td>{n}</td>
+              <td className="r">{$(v)}</td>
+            </tr>
+          ))}
+          <tr className="tot">
+            <td>Total</td>
+            <td className="r">{$(t.total)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
   const bolsasDe = (id: string) => numeroFijo(x.bolsas.find((b) => b.id === id)?.bolsas.toString() ?? "0", 2);
   const venta = (bolsas: Taco["detalle"]["bolsas"]) => bolsas.map((b) => `${numeroFijo(b.bolsas.toString(), 2)} × ${$(b.precio, 0)}`).join(" + ");
   return (
@@ -407,26 +438,7 @@ function ComoCalcula({
               <p>
                 <b>{`Gastos del taco, con tu ${tuPct}\u00a0%`}</b>
               </p>
-              <div className="tabla-wrap">
-                <table className="envuelve gastos-tabla">
-                  <colgroup>
-                    <col style={{ width: "62%" }} />
-                    <col style={{ width: "38%" }} />
-                  </colgroup>
-                  <tbody>
-                    {filas.map(([n, v]) => (
-                      <tr key={n}>
-                        <td>{n}</td>
-                        <td className="r">{$(v)}</td>
-                      </tr>
-                    ))}
-                    <tr className="tot">
-                      <td>Total</td>
-                      <td className="r">{$(x.total)}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              {tablaGastos(x)}
               <p className="mt">
                 <b>Lo que queda para la zanahoria</b>
               </p>
@@ -445,7 +457,11 @@ function ComoCalcula({
                     {`Misma cuenta, cambiando solo la venta: ${venta(dHoy.detalle.bolsas)} = `}
                     <b>{$(dHoy.detalle.ventas)}</b>
                   </p>
-                  <p>{`Gastos con tu ${tuPct}\u00a0%: ${$(dHoy.detalle.total)} (tu ${tuPct}\u00a0% cambia porque es un % de la venta).`}</p>
+                  <p>
+                    <b>{`Gastos del taco, con tu ${tuPct}\u00a0%`}</b>
+                  </p>
+                  {tablaGastos(dHoy.detalle)}
+                  <p className="mt">{`Los gastos son los de Configuración; solo cambia tu ${tuPct}\u00a0%, porque es un % de la venta.`}</p>
                   <p>
                     {`${$(dHoy.detalle.ventas)} − ${$(dHoy.detalle.total)} = ${$(dHoy.detalle.queda)} por taco ÷ ${kg}\u00a0kg = `}
                     <b>{`${$(dHoy.maximoKg!)} por kilo`}</b>

@@ -229,12 +229,16 @@ const api = (ruta, metodo = 'GET', cuerpo) => page.request.fetch(URL + 'api/' + 
   ok(limite300 !== null && limite300 !== limite1 && (await texto()).includes('300 tacos por viaje'), 'calculadora: con otros tacos por viaje el límite cambia (' + limite300 + ')');
   // 4 y 5. Precios de venta de hoy y volver a Configuración
   await page.goto(URL + '#calculadora-hoy');
+  await page.waitForSelector('text=Precio límite con estos precios');
+  ok((await texto()).includes('Con los precios de Configuración') && (await texto()).includes(limite300) && (await page.getByLabel('Cubitos', { exact: true }).inputValue()) !== '',
+    'calculadora hoy: al entrar ya muestra el límite con los precios de Configuración cargados');
   await page.getByLabel('Cubitos', { exact: true }).fill('9000');
-  await page.waitForSelector('text=Precio límite con los precios de hoy');
+  await page.waitForSelector('text=Con los precios de venta de hoy');
   ok(/Subió \$ [\d.,]+ por kilo/.test(await texto()) && (await texto()).includes('Con los precios de Configuración: $ ' + limite300), 'calculadora: con Cubitos más caro, el límite sube');
   await page.screenshot({ path: OUT + '/06-calculadora.png', fullPage: true });
   await page.click('button:has-text("Volver a los precios de Configuración")');
-  ok(!(await texto()).includes('Precio límite con los precios de hoy') && (await page.getByLabel('Cubitos', { exact: true }).inputValue()) === '', 'calculadora: vuelve a los precios de Configuración');
+  await page.waitForTimeout(200);
+  ok((await page.locator('.calc-modo.hoy').count()) === 0 && (await page.getByLabel('Cubitos', { exact: true }).inputValue()) !== '9000', 'calculadora: vuelve a los precios de Configuración');
   // 6. Precio de venta
   await page.goto(URL + '#calculadora-venta');
   await page.getByLabel('Precio que pagás la zanahoria').fill('300');
