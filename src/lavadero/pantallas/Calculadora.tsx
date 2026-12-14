@@ -380,14 +380,36 @@ function ComoCalcula({
   const x = d.detalle;
   const kg = numeroFijo(d.kgTaco.toString(), 2);
   const $ = (v: Decimal, decimales = 2) => plata(v.toString(), decimales);
-  const filas: [string, Decimal][] = [
-    ["Mano de obra", x.manoObra],
-    ["Bolsas", x.bolsasCosto],
-    ["Entacada", x.entacada],
-    ["Flete", x.flete],
-    ["Gastos generales", x.gastosGenerales],
-    [`Tu ${tuPct}\u00a0% de la venta`, x.ganancia],
+  const filasDe = (t: Taco["detalle"]): [string, Decimal][] => [
+    ["Mano de obra", t.manoObra],
+    ["Bolsas", t.bolsasCosto],
+    ["Entacada", t.entacada],
+    ["Flete", t.flete],
+    ["Gastos generales", t.gastosGenerales],
+    [`Tu ${tuPct}\u00a0% de la venta`, t.ganancia],
   ];
+  const tablaGastos = (t: Taco["detalle"]) => (
+    <div className="tabla-wrap">
+      <table className="envuelve gastos-tabla">
+        <colgroup>
+          <col style={{ width: "62%" }} />
+          <col style={{ width: "38%" }} />
+        </colgroup>
+        <tbody>
+          {filasDe(t).map(([n, v]) => (
+            <tr key={n}>
+              <td>{n}</td>
+              <td className="r">{$(v)}</td>
+            </tr>
+          ))}
+          <tr className="tot">
+            <td>Total</td>
+            <td className="r">{$(t.total)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
   const bolsasDe = (id: string) => numeroFijo(x.bolsas.find((b) => b.id === id)?.bolsas.toString() ?? "0", 2);
   const venta = (bolsas: Taco["detalle"]["bolsas"]) => bolsas.map((b) => `${numeroFijo(b.bolsas.toString(), 2)} × ${$(b.precio, 0)}`).join(" + ");
   return (
@@ -416,26 +438,7 @@ function ComoCalcula({
               <p>
                 <b>{`Gastos del taco, con tu ${tuPct}\u00a0%`}</b>
               </p>
-              <div className="tabla-wrap">
-                <table className="envuelve gastos-tabla">
-                  <colgroup>
-                    <col style={{ width: "62%" }} />
-                    <col style={{ width: "38%" }} />
-                  </colgroup>
-                  <tbody>
-                    {filas.map(([n, v]) => (
-                      <tr key={n}>
-                        <td>{n}</td>
-                        <td className="r">{$(v)}</td>
-                      </tr>
-                    ))}
-                    <tr className="tot">
-                      <td>Total</td>
-                      <td className="r">{$(x.total)}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              {tablaGastos(x)}
               <p className="mt">
                 <b>Lo que queda para la zanahoria</b>
               </p>
@@ -454,7 +457,11 @@ function ComoCalcula({
                     {`Misma cuenta, cambiando solo la venta: ${venta(dHoy.detalle.bolsas)} = `}
                     <b>{$(dHoy.detalle.ventas)}</b>
                   </p>
-                  <p>{`Gastos con tu ${tuPct}\u00a0%: ${$(dHoy.detalle.total)} (tu ${tuPct}\u00a0% cambia porque es un % de la venta).`}</p>
+                  <p>
+                    <b>{`Gastos del taco, con tu ${tuPct}\u00a0%`}</b>
+                  </p>
+                  {tablaGastos(dHoy.detalle)}
+                  <p className="mt">{`Los gastos son los de Configuración; solo cambia tu ${tuPct}\u00a0%, porque es un % de la venta.`}</p>
                   <p>
                     {`${$(dHoy.detalle.ventas)} − ${$(dHoy.detalle.total)} = ${$(dHoy.detalle.queda)} por taco ÷ ${kg}\u00a0kg = `}
                     <b>{`${$(dHoy.maximoKg!)} por kilo`}</b>
